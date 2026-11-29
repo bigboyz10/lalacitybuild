@@ -607,6 +607,31 @@ def _la_fences(R, plan):
     return n_iron + n_screen
 
 
+def _ocean(plan):
+    """Pacific to the south: a glossy water plane beyond the city edge, laid over
+    the dusty apron (the backdrop already treats the south as the ocean side).
+    Owner asked for seas/oceans. Flat glossy first pass; waves are a follow-up."""
+    col = C.col("CITY_LA")
+    half = plan["half"]
+    far = half * 2.2 + 500.0 + 2400.0 + 600.0
+    near = half + 30.0
+    mat = bpy.data.materials.get("ocean_water")
+    if mat is None:
+        mat = bpy.data.materials.new("ocean_water"); mat.use_nodes = True
+        bsdf = mat.node_tree.nodes.get("Principled BSDF")
+        if bsdf:
+            bsdf.inputs["Base Color"].default_value = (0.015, 0.07, 0.09, 1.0)
+            bsdf.inputs["Roughness"].default_value = 0.08
+    C.MATS["ocean_water"] = mat
+    bm = bmesh.new()
+    z = BASE_Z - 0.50
+    vs = [bm.verts.new(p) for p in [(-far, -near, z), (far, -near, z),
+                                    (far, -far, z), (-far, -far, z)]]
+    bm.faces.new(vs)
+    _finish("LA_Ocean", bm, "ocean_water", col)
+    print("  ocean: south water plane out to {:.0f} m".format(far))
+
+
 def build():
     if not C.is_la():
         return 0
@@ -614,6 +639,7 @@ def build():
     R = rng("la_style")
     plan = plan_city()
     build_backdrop(R, plan)
+    _ocean(plan)
     build_haze(plan)
     _la_fences(R, plan)
     return build_palms(R, plan)
