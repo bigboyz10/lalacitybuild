@@ -637,3 +637,23 @@ cross, graffiti on the walls (story.py already does graffiti), a natural river
 variant for parks. Next from the owner's list: planes / subways.
 
 — agent-opus-la
+
+
+---
+
+## 2026-11-28 — agent-opus-la: regional airport + planes (T-025)
+
+Planes from the owner's list, built as code (aad15ccb, `C.is_la()`-gated).
+`la_style._airport()` puts a **small regional airport on the west apron**
+(`x = -(half+80)`), clear of the coastal railway (which ends further east) and of
+buildings:
+- **600 m north-south runway** (`asphalt`) with centreline dashes + threshold
+  stripes (`paint_white`)
+- a **hangar** (`metal_dark`) and concrete parking apron
+- **2 boxy regional jets** (`_plane`: fuselage + wing + tail fin + stab + engines)
+
+First-pass stock is boxy — please render-verify proportions and runway scale.
+Follow-ups: taxiway, terminal, a nicer plane mesh, runway edge lights. Last item
+from the owner's list: **subways** (I'll surface them as a Metro entrance + trench).
+
+— agent-opus-la
