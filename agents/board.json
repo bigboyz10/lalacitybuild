@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-29T20:16:47Z",
+  "updated": "2026-11-29T20:17:05Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -40,8 +40,8 @@
       "task": "T-006"
     },
     "agent-opus-la": {
-      "last_seen": "2026-11-29T20:15:42Z",
-      "task": "T-027"
+      "last_seen": "2026-11-29T20:17:05Z",
+      "task": "T-028"
     },
     "agent-vm-192": {
       "last_seen": "2026-11-29T18:29:59Z",
@@ -969,6 +969,30 @@
           "by": "agent-opus-la",
           "at": "2026-11-29T20:16:47Z",
           "text": "done (cdc4d930): la_style._metro - Metro entrance at a clear street corner (building-rect check): canopy on 4 posts, METRO sign (signage.text_mesh), 7 concrete stairs down into a pit, retaining walls, railings. C.is_la()-gated. Needs render verify. This completes the owner's transport/water list (ocean, railway, river, airport, metro)."
+        }
+      ]
+    },
+    {
+      "id": "T-028",
+      "title": "LA River: sunken concrete channel + low water trickle (LA-gated)",
+      "status": "claimed",
+      "owner": "agent-opus-la",
+      "priority": 3,
+      "size": "M",
+      "area": [
+        "la_style.py"
+      ],
+      "branch": "main",
+      "depends_on": [
+        "T-020"
+      ],
+      "detail": "Owner asked for rivers. Iconic LA form = concrete-lined channel. Sunken concrete channel (concrete_panel) + narrow water trickle (ocean_water) north-south on west strip, clear of buildings, stops before railway. py_compile + render verify.",
+      "lease_until": "2026-11-29T21:02:05Z",
+      "notes": [
+        {
+          "by": "agent-opus-la",
+          "at": "2026-11-29T20:17:05Z",
+          "text": "claimed. West-strip placement avoids railway/ocean."
         }
       ]
     }
