@@ -131,7 +131,7 @@ def _image(path, non_color):
     return img
 
 
-def build_textured_material(mat_name, set_name, scale, tint=None):
+def build_textured_material(mat_name, set_name, scale, tint=None, desat=0.0):
     """Replace a material's node tree with a photographic PBR setup."""
     diffuse = _find(set_name, "diffuse")
     if diffuse is None:
@@ -165,6 +165,14 @@ def build_textured_material(mat_name, set_name, scale, tint=None):
         return node
 
     col = tex(diffuse, False, (-400, 260))
+    if desat > 0.0:
+        # strip the scan's own colour to a bright grey weave so a raw palette
+        # tint below sets the hue (keeps dark fabrics dark, unlike normalised tint)
+        hs = nt.nodes.new("ShaderNodeHueSaturation"); hs.location = (-200, 260)
+        hs.inputs["Saturation"].default_value = 0.0
+        hs.inputs["Value"].default_value = 2.2
+        nt.links.new(col.outputs["Color"], hs.inputs["Color"])
+        col = hs
 
     ao_path = _find(set_name, "ao")
     if ao_path:
@@ -267,7 +275,8 @@ def build():
         for mn in ("fabric_red", "fabric_green", "fabric_blue",
                    "fabric_cream", "fabric_black"):
             base = C.PALETTE.get(mn, {}).get("base")
-            if base and build_textured_material(mn, "fabric", 0.6, tint=C.hexc(base)[:3]):
+            if base and build_textured_material(mn, "fabric_weave", 0.35,
+                                                tint=C.hexc(base)[:3], desat=1.0):
                 n += 1
     build_world_hdri()
     print("  upgraded {} materials to photographic PBR".format(n))
