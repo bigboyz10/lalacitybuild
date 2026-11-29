@@ -548,6 +548,21 @@ def make_pbr(name, base="#888888", roughness=0.6, metallic=0.0, bump=0.30,
     nt.links.new(n_b.outputs["Fac"], bn.inputs["Height"])
     nt.links.new(bn.outputs["Normal"], bsdf.inputs["Normal"])
 
+    if name == "water":
+        # T-019: the river/ocean should read as rippling water, not a flat glossy
+        # sheet. Chain a large-scale wave bump over the existing micro-bump.
+        wave = nt.nodes.new("ShaderNodeTexNoise"); wave.location = (-720, -620)
+        wave.inputs["Scale"].default_value = 0.35
+        wave.inputs["Detail"].default_value = 6.0
+        wave.inputs["Roughness"].default_value = 0.55
+        nt.links.new(mp.outputs["Vector"], wave.inputs["Vector"])
+        wb = nt.nodes.new("ShaderNodeBump"); wb.location = (-20, -620)
+        wb.inputs["Strength"].default_value = 0.25
+        wb.inputs["Distance"].default_value = 0.15
+        nt.links.new(wave.outputs["Fac"], wb.inputs["Height"])
+        nt.links.new(bn.outputs["Normal"], wb.inputs["Normal"])
+        nt.links.new(wb.outputs["Normal"], bsdf.inputs["Normal"])
+
     _setin(bsdf, "Metallic", metallic)
     _setin(bsdf, "IOR", ior)
     _setin(bsdf, "Alpha", alpha)
