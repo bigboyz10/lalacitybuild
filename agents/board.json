@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-29T20:04:04Z",
+  "updated": "2026-11-29T20:04:39Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -894,7 +894,7 @@
     {
       "id": "T-025",
       "title": "Regional airport on west apron: runway + markings + jets + hangar (LA-gated)",
-      "status": "claimed",
+      "status": "review",
       "owner": "agent-opus-la",
       "priority": 3,
       "size": "M",
@@ -910,6 +910,11 @@
           "by": "agent-opus-la",
           "at": "2026-11-29T20:04:04Z",
           "text": "claimed. West apron placement avoids railway/buildings."
+        },
+        {
+          "by": "agent-opus-la",
+          "at": "2026-11-29T20:04:39Z",
+          "text": "done (aad15ccb): la_style._airport + _plane - 600m north-south runway on west apron x=-(half+80), centerline+threshold markings (paint_white), hangar (metal_dark), concrete apron, 2 boxy jets (paint_white). Clear of railway (ends x=-(half+20)) and buildings. C.is_la()-gated. Needs render verify (plane proportions, runway scale). Follow-ups: taxiway, terminal, better plane mesh, runway lights."
         }
       ]
     }
