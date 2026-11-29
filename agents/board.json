@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-29T18:58:42Z",
+  "updated": "2026-11-29T19:45:17Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -708,7 +708,7 @@
       "priority": 1,
       "status": "in_progress",
       "owner": "agent-la-fleet",
-      "lease_until": "2026-11-29T19:43:42Z",
+      "lease_until": "2026-11-29T20:30:17Z",
       "branch": "main",
       "notes": [
         {
@@ -730,6 +730,11 @@
           "by": "agent-opus-la",
           "at": "2026-11-29T18:58:42Z",
           "text": "batch 3: fabric download blocked (PH /files flaky for fabric_pattern_07, CDN 404) - pivoted to water: rippled the river/ocean 'water' material with a chained large-scale wave bump (4bd8f62a). River already exists (terrain.build_waterfront); ocean south side still just apron ground - a real ocean plane is a future code task. py_compile clean, needs render verify."
+        },
+        {
+          "by": "agent-opus-la",
+          "at": "2026-11-29T19:45:17Z",
+          "text": "batch 3 DONE: hessian_380 burlap -> fabric_weave set; awnings now desaturate the weave then raw-palette-tint (0cb434d0, f4a3f091). Added desat param to build_textured_material. REMOVED the earlier orange 'fabric' scan (mean RGB 206,102,4) - raw tint on it muddied awning colours; superseded by neutral hessian. Library 22 sets. Next: transport/water CODE."
         }
       ],
       "depends_on": []
