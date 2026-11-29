@@ -6,6 +6,7 @@ import bpy
 import bmesh
 import math
 import os
+import random
 import sys
 
 _HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
@@ -178,10 +179,17 @@ def _facades(rect):
 # -----------------------------------------------------------------------------
 # window / shopfront emitters
 # -----------------------------------------------------------------------------
+# T-021: blinds hang in the opening between the room backing and the glass. Whether a window has
+# one is drawn from a hash of its position, NOT from the building's R, so adding
+# or tuning them never shifts any other random choice in the city.
+BLIND_P = 0.24
+BLIND_MATS = ["fabric_cream", "trim_white"]
+
+
 def emit_window(bm_frame, bm_glass, bm_sill, bm_balcony, bm_rail,
                 px, py, ux, uy, nx, ny, s, z, ww, wh, style, R,
                 balcony=False, depth=0.10, bm_reveal=None, bm_room=None,
-                recess=0.22, interior=True, mullion=True):
+                recess=0.22, interior=True, mullion=True, blinds=None):
     """One window.
 
     Glass is set back into a reveal rather than sitting flush, and a dark room
@@ -193,9 +201,17 @@ def emit_window(bm_frame, bm_glass, bm_sill, bm_balcony, bm_rail,
     cx = px + ux * s
     cy = py + uy * s
 
-    # frame slab (reads as a chunky surround)
-    _box_bm(bm_frame, cx + nx * 0.02, cy + ny * 0.02, z,
-            ww + 0.16, depth, wh + 0.16, rot)
+    # T-021: hollow surround (head, sill, two jambs). This used to be ONE solid
+    # slab the size of the whole opening, which covered the glass completely, so
+    # every window read as a flat dark/tan card and the glass, reveals and rooms
+    # built below were never visible.
+    fb = 0.08
+    for sgn in (-1, 1):
+        _box_bm(bm_frame, cx + ux * (sgn * (ww * 0.5 + fb * 0.5)) + nx * 0.02,
+                cy + uy * (sgn * (ww * 0.5 + fb * 0.5)) + ny * 0.02, z,
+                fb, depth, wh + 2.0 * fb, rot)
+        _box_bm(bm_frame, cx + nx * 0.02, cy + ny * 0.02,
+                z + sgn * (wh * 0.5 + fb * 0.5), ww, depth, fb, rot)
 
     # --- reveal: jambs, head and cill faces lining the recess -------------
     target = bm_reveal if bm_reveal is not None else bm_frame
@@ -225,9 +241,28 @@ def emit_window(bm_frame, bm_glass, bm_sill, bm_balcony, bm_rail,
                     ww * R.uniform(0.35, 0.85), R.uniform(0.3, 0.7), fh,
                     rot + R.uniform(-0.3, 0.3))
 
-    # glass, set back inside the reveal
-    _vquad_bm(bm_glass, cx - nx * recess, cy - ny * recess, z,
+    # T-021: the wall mass is a solid box, so glass set back by `recess` sat INSIDE
+    # it and was hidden. The pane now sits just proud of the wall plane, over a
+    # dark room-backing quad, with the frame bars standing off it: a window.
+    if bm_room is not None:
+        _vquad_bm(bm_room, cx + nx * 0.008, cy + ny * 0.008, z,
+                  ux, uy, nx, ny, ww, wh, out=0.0)
+    _vquad_bm(bm_glass, cx + nx * 0.016, cy + ny * 0.016, z,
               ux, uy, nx, ny, ww, wh, out=0.0)
+
+    # blind hanging from the head rail, just behind the glass
+    if blinds is not None:
+        hr = random.Random((int(abs(cx) * 997) * 73856093)
+                           ^ (int(abs(cy) * 997) * 19349663)
+                           ^ (int((z + 100.0) * 100) * 83492791))
+        if hr.random() < BLIND_P:
+            bh = wh * hr.uniform(0.30, 1.0)
+            bmat = hr.choice(BLIND_MATS)
+            bmb = blinds.get(bmat)
+            if bmb is None:
+                bmb = blinds[bmat] = bmesh.new()
+            _vquad_bm(bmb, cx + nx * 0.012, cy + ny * 0.012,
+                      z + wh * 0.5 - bh * 0.5, ux, uy, nx, ny, ww * 0.94, bh, out=0.0)
 
     # --- mullion / transom so large panes are not single sheets -----------
     if mullion and ww > 1.25:
@@ -526,6 +561,7 @@ def emit_building(name, rect, height, style, collection, R, base_z=BASE_Z,
     bm_shop_bulk = bmesh.new()
     bm_awning = bmesh.new()
     awning_sets = {}                 # T-005: one mesh per awning colour
+    blind_sets = {}                  # T-021: blinds behind the glass, one mesh per colour
     bm_shutter = bmesh.new()         # T-005: closed roll-down shutters
     bm_sign = bmesh.new()
     bm_ac = bmesh.new()
@@ -600,7 +636,7 @@ def emit_building(name, rect, height, style, collection, R, base_z=BASE_Z,
                                 px, py, ux, uy, nx, ny, s, z, rw, ribbon_h,
                                 style, R, balcony=False,
                                 bm_reveal=bm_reveal, bm_room=bm_room,
-                                recess=recess, interior=(f < 6))
+                                recess=recess, interior=(f < 6), blinds=blind_sets)
                 continue
             fw, fh = win_w, win_h
             if tall_ground_band and f == 0:
@@ -626,7 +662,7 @@ def emit_building(name, rect, height, style, collection, R, base_z=BASE_Z,
                             balcony=(not stair and st["balcony"] > 0.3
                                      and R.random() < st["balcony"]),
                             bm_reveal=bm_reveal, bm_room=bm_room, recess=recess,
-                            interior=(f < 6))
+                            interior=(f < 6), blinds=blind_sets)
         # ---- ground floor
         if ground_floor:
             if st["shop"] > 0.3 and R.random() < st["shop"]:
@@ -691,6 +727,11 @@ def emit_building(name, rect, height, style, collection, R, base_z=BASE_Z,
             objs.append(_mesh(name + "_Awnings_" + mat.split("_")[-1], abm, mat, collection))
         else:
             abm.free()
+    for bmat, bbm in blind_sets.items():
+        if len(bbm.faces):
+            objs.append(_mesh(name + "_Blinds_" + bmat.split("_")[-1], bbm, bmat, collection))
+        else:
+            bbm.free()
     if len(bm_shutter.faces):
         objs.append(_mesh(name + "_Shutters", bm_shutter, "metal_galv", collection))
     else:

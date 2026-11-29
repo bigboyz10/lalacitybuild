@@ -140,9 +140,11 @@ def build():
                     cx = px + ux * s
                     cy = py + uy * s
                     # blinds
+                    # T-021: the pasted quad is gone - it floated in front of the
+                    # recessed glass on its own nominal grid. Blinds are now emitted
+                    # by buildings_core.emit_window, behind the real glass. The draw
+                    # stays so this module's rng stream (clutter, lamps) is unchanged.
                     if R.random() < 0.28 * detail:
-                        _vquad_bm(bm_blind, cx, cy, z, ux, uy, nx, ny,
-                                  st["win_w"] * 0.92, st["win_h"] * 0.92, out=0.005)
                         n_blind += 1
                     # interior clutter behind ground floor glazing
                     if f == 0 and R.random() < 0.35:
