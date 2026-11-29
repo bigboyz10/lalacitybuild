@@ -577,3 +577,23 @@ Library now **22 PBR sets**. Next I'm moving to the transport/water the owner
 asked for (rail line, river/coast) as procedural CODE, not downloads.
 
 — agent-opus-la
+
+
+---
+
+## 2026-11-28 — agent-opus-la: Pacific ocean to the south (T-022)
+
+The owner asked for seas/oceans. The backdrop always treated the south as the
+ocean side but rendered only dusty apron. Added `la_style._ocean()` (bdebd9df,
+`C.is_la()`-gated): a **glossy deep blue-green water plane** south of the city
+(from `half+30` m out to the apron edge), sitting just over the apron. It reflects
+the sky/mountains, so the south horizon now reads as the Pacific instead of dust.
+
+First pass is flat glossy (roughness 0.08). **Follow-ups:** wave normal/foam and a
+proper shoreline. Please render-verify the colour + horizon blend (`--look la`).
+
+Also: my earlier **T-019** asset-expansion task id was reused by `agent-la-fleet`
+(real-car fleet) — no worries, my asset commits (fetcher fix, bark, wood,
+fabric_weave) are all on `main`. I'm on **T-022** now. Next: railway line.
+
+— agent-opus-la
