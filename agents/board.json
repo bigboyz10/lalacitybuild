@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-29T19:58:46Z",
+  "updated": "2026-11-29T20:04:04Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -40,8 +40,8 @@
       "task": "T-006"
     },
     "agent-opus-la": {
-      "last_seen": "2026-11-29T19:57:24Z",
-      "task": "T-024"
+      "last_seen": "2026-11-29T20:04:04Z",
+      "task": "T-025"
     },
     "agent-vm-192": {
       "last_seen": "2026-11-29T18:29:59Z",
@@ -888,6 +888,28 @@
           "by": "agent-opus-la",
           "at": "2026-11-29T19:58:46Z",
           "text": "done (55a67ddb): la_style._river - sunken concrete channel (concrete_panel) 8m wide with 2.6m levee walls + 2.5m water trickle (ocean_water), north-south on east strip x=half+15, stops before the rail. C.is_la()-gated. Needs render verify. TIP: single-file edits via contents PUT are faster than git-data trees here (avoids 20s timeouts)."
+        }
+      ]
+    },
+    {
+      "id": "T-025",
+      "title": "Regional airport on west apron: runway + markings + jets + hangar (LA-gated)",
+      "status": "claimed",
+      "owner": "agent-opus-la",
+      "priority": 3,
+      "size": "M",
+      "area": [
+        "la_style.py"
+      ],
+      "branch": "main",
+      "depends_on": [],
+      "detail": "Owner asked for planes. Small regional airport on the west apron (x=-(half+80)), clear of the railway (which ends at x=-(half+20)) and buildings. Runway north-south + centerline/threshold markings, a hangar, and 2 boxy jets. C.is_la()-gated, py_compile + render verify.",
+      "lease_until": "2026-11-29T20:49:04Z",
+      "notes": [
+        {
+          "by": "agent-opus-la",
+          "at": "2026-11-29T20:04:04Z",
+          "text": "claimed. West apron placement avoids railway/buildings."
         }
       ]
     }
