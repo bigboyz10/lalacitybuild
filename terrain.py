@@ -710,8 +710,11 @@ def build_highway(plan, collection):
     # ---- ramps
     ramp_info = []
     for rp in ramps:
-        _build_ramp(rp, plan, collection, deck_top, R)
-        ramp_info.append({"kind": rp["kind"], "x_merge": round(rp["xm"], 1)})
+        st = _build_ramp(rp, plan, collection, deck_top, R)
+        ramp_info.append({"kind": rp["kind"], "x_merge": round(rp["xm"], 1),
+                          # centreline in path order (merge point -> avenue); traffic.py
+                          # walks it, reversed for the on-ramp, to seat cars on the deck
+                          "stations": [(p["x"], p["y"], p["z"], p["hw"]) for p in st]})
 
     # ---- overhead sign gantries: advance + exit for the off-ramp, one more
     # ahead of the on-ramp merge; a generic pair when no ramps fit

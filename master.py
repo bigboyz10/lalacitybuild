@@ -63,19 +63,19 @@ CRITIQUE = """
    x People          -- proportioned figures in five poses (people).
    x Animals         -- birds, dogs, pigeons and rats (animals).
 
- STILL OPEN:
- 1. Traffic is frozen. Cars are placed, not simulated, so there is no
-    queueing at lights and no lane discipline.
- 2. No construction sequencing. Cranes exist but there are no half-built
-    floors, formwork or material lay-down areas.
- 3. Puddles are flat discs and do not reflect the sky.
- 4. The elevated highway now has an off-ramp, an on-ramp, sign gantries and
-    jittered/finger joints, but no merge-lane traffic on the ramps and the
-    gantry legends are text only (no route shields).
- 5. Interiors are a single dark volume. There is no per-room lighting
-    variation behind the glass at night beyond the lit-window pass.
- 6. Street trees still repeat their 17 silhouettes on long avenues; a
-    species-per-street rule would read better.
+ STILL OPEN  (refreshed from fresh Cycles stills, T-020):
+ 1. Street cars are low-poly procedural boxes with a noisy texture. The real
+    car pack is not in the repo (assets/lib/cars has cars.json but no .glb;
+    tools/fetch_cars.py needs a published release), so every clone falls back.
+ 2. Tall towers read as black voxel grids with random warm squares by day:
+    the curtain wall is mostly dark frame / reveal / interior geometry and
+    glass_refl is a sliver of it. Sky-reflective glass should dominate.
+ 3. Beyond the blocks the ground is a flat dusty apron: no yards, fences,
+    scrub or lots, so the city sits on an empty plate in aerial views.
+ 4. Highway: ramps are single-lane, gantry legends are text only (no route
+    shields) and the deck stops dead at both ends with no continuation.
+ 5. Traffic is one frozen instant. Cars queue at reds and keep lanes, but
+    nothing is animated and ramp merges have no gap acceptance.
 ==============================================================================
 """
 

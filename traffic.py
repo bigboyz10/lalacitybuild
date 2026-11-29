@@ -89,6 +89,71 @@ def _place(name, fn, collection, x, y, rot, z=None):
                       z=ROAD_Z if z is None else z)
 
 
+
+def _highway_traffic(plan, col, detail):
+    """Cars on the elevated highway: right-hand traffic, so eastbound uses the
+    south half of the deck and westbound the north half. Wide, speed-dependent
+    headways; the median-side lane is the fast one. Own rng stream, so adding
+    this never shifts where street cars land."""
+    hy = C.get_asset("highway_y")
+    deck = C.get_asset("highway_deck_z")
+    if hy is None or deck is None:
+        return 0
+    R = rng("traffic_highway")
+    length = plan["half"] * 2.0 + 260.0
+    lo, hi = -length * 0.5 + 10.0, length * 0.5 - 10.0
+    n = 0
+    # (lane offset from deck centreline, direction of travel, headway range)
+    for off, direction, gap in ((-7.3, 1, (30.0, 70.0)), (-2.6, 1, (24.0, 55.0)),
+                                (2.6, -1, (24.0, 55.0)), (7.3, -1, (30.0, 70.0))):
+        pos = (lo if direction > 0 else hi) + direction * R.uniform(4.0, 40.0)
+        while lo < pos < hi:
+            if R.random() < 0.88 * detail:
+                kindv, fn = V._pick(R)
+                rot = (0.0 if direction > 0 else math.pi) + R.gauss(0.0, 0.008)
+                V.place_instanced("HwyTraffic_{:03d}".format(n), fn, col, pos,
+                                  hy + off + R.gauss(0.0, 0.12), rot, z=deck + ROAD_Z)
+                n += 1
+            pos += direction * R.uniform(*gap)
+    return n
+
+
+def _ramp_traffic(col, detail):
+    """Single-file cars on the T-007 ramps, yawed along the path and pitched to
+    the grade (nose down on the off-ramp, nose up on the on-ramp)."""
+    ramps = C.get_asset("highway_ramps") or []
+    if not ramps:
+        return 0
+    R = rng("traffic_ramps")
+    n = 0
+    for rp in ramps:
+        st = rp.get("stations") or []
+        order = st if rp["kind"] == "off" else list(reversed(st))   # direction of travel
+        if len(order) < 4:
+            continue
+        run = 0.0
+        next_at = R.uniform(10.0, 22.0)
+        for i in range(len(order) - 1):
+            x, y, z, hw = order[i]
+            nx_, ny_, nz_, _ = order[i + 1]
+            ds = math.hypot(nx_ - x, ny_ - y) or 1e-6
+            run += ds
+            if run < next_at or hw < 2.8:
+                continue
+            next_at = run + R.uniform(14.0, 32.0)
+            if R.random() > 0.85 * detail:
+                continue
+            kindv, fn = V._pick(R)
+            yaw = math.atan2(ny_ - y, nx_ - x)
+            pitch = -math.atan2(nz_ - z, ds)          # +ve = nose down (rotation about +Y)
+            objs = V.place_instanced("RampTraffic_{:03d}".format(n), fn, col, x, y, yaw,
+                                     z=z + ROAD_Z)
+            for ob in objs:
+                ob.rotation_euler = (0.0, pitch, yaw)
+            n += 1
+    return n
+
+
 def build():
     R = rng("traffic")
     plan = plan_city()
@@ -198,9 +263,11 @@ def build():
         _place("Turning_{:04d}".format(turning), fn, col, x, y, rot)
         turning += 1
 
-    print("  traffic: {} moving, {} queued at reds, {} mid-junction".format(
-        moving, stopped, turning))
-    return moving + stopped + turning
+    hwy = _highway_traffic(plan, col, detail)
+    ramp = _ramp_traffic(col, detail)
+    print("  traffic: {} moving, {} queued at reds, {} mid-junction, {} on the highway, "
+          "{} on ramps".format(moving, stopped, turning, hwy, ramp))
+    return moving + stopped + turning + hwy + ramp
 
 
 if __name__ == "__main__":
