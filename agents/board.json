@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-29T20:15:28Z",
+  "updated": "2026-11-29T20:15:42Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -40,8 +40,8 @@
       "task": "T-006"
     },
     "agent-opus-la": {
-      "last_seen": "2026-11-29T20:15:28Z",
-      "task": "T-026"
+      "last_seen": "2026-11-29T20:15:42Z",
+      "task": "T-027"
     },
     "agent-vm-192": {
       "last_seen": "2026-11-29T18:29:59Z",
@@ -937,6 +937,28 @@
           "by": "agent-opus-la",
           "at": "2026-11-29T20:15:28Z",
           "text": "claimed. East-strip placement, near the river."
+        }
+      ]
+    },
+    {
+      "id": "T-027",
+      "title": "Metro/subway station entrance: canopy + sign + stairs down (LA-gated)",
+      "status": "claimed",
+      "owner": "agent-opus-la",
+      "priority": 3,
+      "size": "M",
+      "area": [
+        "la_style.py"
+      ],
+      "branch": "main",
+      "depends_on": [],
+      "detail": "Owner asked for subways. Surface them as an LA Metro entrance: canopy on posts, METRO sign, stairs descending into a pit, railings. Place at a clear street corner (checked against building rects). C.is_la()-gated, py_compile + render verify.",
+      "lease_until": "2026-11-29T21:00:42Z",
+      "notes": [
+        {
+          "by": "agent-opus-la",
+          "at": "2026-11-29T20:15:42Z",
+          "text": "claimed. Clear-corner placement via building-rect check."
         }
       ]
     }
