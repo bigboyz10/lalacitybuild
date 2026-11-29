@@ -19,6 +19,7 @@
 #  Gated by C.is_la() in vehicles._pick, so --look nyc is untouched.
 # =============================================================================
 import bpy
+import bmesh
 import json
 import math
 import os
@@ -88,6 +89,29 @@ def maybe_pick(R, share=0.3):
     return ms[-1]
 
 
+def _strip_strays(me):
+    """Delete junk far from the car (stands, ground planes, stray parts) that
+    would inflate the bounding box and shrink the model: anything beyond the
+    1-99 percentile box padded by 25% is removed."""
+    import numpy as np
+    n = len(me.vertices)
+    a = np.empty(n * 3)
+    me.vertices.foreach_get('co', a)
+    a = a.reshape(-1, 3)
+    lo, hi = np.percentile(a, 1, axis=0), np.percentile(a, 99, axis=0)
+    pad = (hi - lo) * 0.25
+    bad = np.nonzero(np.any((a < lo - pad) | (a > hi + pad), axis=1))[0]
+    if not len(bad):
+        return
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.verts[i] for i in bad], context='VERTS')
+    bm.to_mesh(me)
+    bm.free()
+    me.update()
+
+
 def _detect_front(me):
     """Nose = the lower end of the long axis (hood sits lower than the tail
     deck/roofline on almost every car). Returns "-x", "+x", "-y" or "+y"."""
@@ -151,6 +175,7 @@ def prototype_meshes(entry):
                                    selected_editable_objects=meshes):
         bpy.ops.object.join()
     me = act.data
+    _strip_strays(me)
 
     # ---- normalise: nose to -X, real scale, centred, wheels on z=0
     front = entry["front"] if entry["front"] in _FRONT_ROT else _detect_front(me)

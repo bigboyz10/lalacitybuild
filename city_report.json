@@ -1,6 +1,6 @@
 {
  "objects": 2274,
- "triangles": 4336995,
+ "triangles": 3428952,
  "collections": {
   "CITY": {
    "objects": 0,
@@ -96,7 +96,7 @@
   },
   "CITY_Traffic": {
    "objects": 66,
-   "triangles": 2305120
+   "triangles": 1659514
   },
   "CITY_Trees": {
    "objects": 316,
@@ -116,7 +116,7 @@
   },
   "CITY_Vehicles": {
    "objects": 18,
-   "triangles": 672460
+   "triangles": 410023
   }
  },
  "config": {

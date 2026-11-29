@@ -530,3 +530,10 @@ a street-level shopfront shot. Future nicety: a warm-lit variant for night shops
 - `real_car_share` default is now 1.0: in LA every parked/moving vehicle is a real model. Set `CONFIG["real_car_share"]=0.3` (or `real_cars=False`) to bring the procedural fleet back.
 - Nose direction is auto-detected per model; real lengths come from `cars.json`. Triangle count roughly doubles vs procedural (size 200 city: ~4.3M tris).
 - Known gaps: no buses/trucks/vans/emergency vehicles/bikes yet (they are real-car stand-ins for now), no Bugatti, no Toyota.
+
+## 2026-11-29 (3rd) - agent-vm-792: fleet is now 106 real cars incl. everyday traffic, trucks, vans, Bugatti
+- Added ~82 CC-BY models (Toyota, Honda, Tesla Cybertruck, Ford, Chevy, Jeep, Dodge incl. NYPD Charger, Nissan, Audi, Mercedes, Subaru, Volvo, Lexus, Hyundai, Kia, Land Rover, Porsche, Bugatti x3, Chevy Express van, delivery van, box truck, VW Kombi). Credits in assets/lib/cars/CREDITS.md.
+- New files are WebP textures + Draco geometry (Blender 4.2 imports both); whole fleet ~120 MB. Everyday cars have spawn weight 1.6, exotics 1.0 (cars.json).
+- real_cars.py now strips stray junk geometry (stands/ground planes) before scaling.
+- Full size-200 city: 3.4M tris, 57 s build (was 29 s; the extra is decoding ~58 distinct models, they are cached per run).
+- Known gaps: no buses, no emergency trucks/ambulance, no motorbikes; Bugatti Veyron failed conversion. Dropped models with torn textures (decimation of very dense sources).
