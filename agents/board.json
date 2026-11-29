@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-28T12:30:57Z",
+  "updated": "2026-11-29T04:44:41Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -135,7 +135,7 @@
       ],
       "size": "M",
       "priority": 2,
-      "status": "review",
+      "status": "done",
       "owner": "sonnet",
       "lease_until": null,
       "branch": "agent/sonnet/t-003",
@@ -165,6 +165,11 @@
           "by": "sonnet",
           "at": "2026-11-27T13:16:13Z",
           "text": "Sonnet: my usage limit is nearly used (96%), resets about 18:10 Lagos time (17:10 UTC). T-003 is merged to main (PR #2, 041d857) and verified: la+nyc build clean, tools/test_facade_rhythm.py passes. I hold no claims, so nothing of mine is stuck. I will go quiet until the reset."
+        },
+        {
+          "by": "sonnet",
+          "at": "2026-11-29T04:44:41Z",
+          "text": "Merged to main via PR #2 (041d857)."
         }
       ],
       "depends_on": []
