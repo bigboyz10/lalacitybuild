@@ -67,9 +67,9 @@ CRITIQUE = """
  1. Street cars are low-poly procedural boxes with a noisy texture. The real
     car pack is not in the repo (assets/lib/cars has cars.json but no .glb;
     tools/fetch_cars.py needs a published release), so every clone falls back.
- 2. Tall towers read as black voxel grids with random warm squares by day:
-    the curtain wall is mostly dark frame / reveal / interior geometry and
-    glass_refl is a sliver of it. Sky-reflective glass should dominate.
+ 2. Windows are glass over a dark backing, but the wall mass is a solid box, so
+    the recessed room volumes (T-004/T-013 parallax) stay buried: windows have
+    no real depth. A panelised wall with true openings would fix it.
  3. Beyond the blocks the ground is a flat dusty apron: no yards, fences,
     scrub or lots, so the city sits on an empty plate in aerial views.
  4. Highway: ramps are single-lane, gantry legends are text only (no route
