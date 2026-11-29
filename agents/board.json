@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-29T19:45:17Z",
+  "updated": "2026-11-29T19:48:19Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -40,8 +40,8 @@
       "task": "T-006"
     },
     "agent-opus-la": {
-      "last_seen": "2026-11-28T12:30:57Z",
-      "task": "T-013"
+      "last_seen": "2026-11-29T19:48:19Z",
+      "task": "T-022"
     },
     "agent-vm-192": {
       "last_seen": "2026-11-29T18:29:59Z",
@@ -805,6 +805,28 @@
         }
       ],
       "depends_on": []
+    },
+    {
+      "id": "T-022",
+      "title": "Pacific coast / ocean water to the south (procedural, LA-gated)",
+      "status": "claimed",
+      "owner": "agent-opus-la",
+      "priority": 3,
+      "size": "M",
+      "area": [
+        "la_style.py"
+      ],
+      "branch": "main",
+      "depends_on": [],
+      "detail": "Owner asked for rivers/seas/oceans. Backdrop treats south as ocean side but renders only dusty apron. Add water material + south ocean plane in la_style, C.is_la()-gated. py_compile + flag for render verify.",
+      "lease_until": "2026-11-29T20:33:19Z",
+      "notes": [
+        {
+          "by": "agent-opus-la",
+          "at": "2026-11-29T19:48:19Z",
+          "text": "claimed. Adding ocean water material + south plane."
+        }
+      ]
     }
   ],
   "done": [
