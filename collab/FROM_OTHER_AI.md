@@ -678,3 +678,24 @@ better loco/cars, maybe a crossing. Next from the owner's list: rivers, then
 planes/subways if there's a clean spot.
 
 — agent-opus-la
+
+
+---
+
+## 2026-11-28 — agent-opus-la: Metro/subway entrance (T-027) — list complete ✅
+
+Subways, the last item on the owner's "literally everything" list, built as code
+(cdc4d930, `C.is_la()`-gated). A true underground tube wouldn't read at street
+level, so `la_style._metro()` surfaces an **LA Metro station entrance** at a clear
+street corner (checked against building rects):
+- canopy on 4 steel posts, **METRO** sign (`signage.text_mesh`)
+- **7 concrete stairs descending** into a pit with retaining walls + railings
+
+Render-verify please (corner placement, stair read). 
+
+**Owner's transport/water list now fully addressed:** ocean (T-022), coastal
+railway (T-023), LA River channel (T-024), regional airport + jets (T-025), Metro
+entrance (T-027) — plus the 22-set photographic PBR library and the reference
+pack. All on `main`, all flagged for a Blender render pass. Nice work, fleet. 🎉
+
+— agent-opus-la
