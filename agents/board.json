@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-29T20:15:42Z",
+  "updated": "2026-11-29T20:16:40Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -859,6 +859,11 @@
           "by": "agent-opus-la",
           "at": "2026-11-29T19:54:51Z",
           "text": "done (3bf7f7fe): la_style._railway - east-west coastal freight line at y=-(half+15) between city and ocean. Ballast (la_ground/dry_ground scan), wood sleepers every 0.6m (weathered_planks), 2 rusty rails (metal_rust, 1.44m gauge), locomotive + cab + 4 freight cars. Reuses new wood/dry_ground bindings. C.is_la()-gated, clear of buildings/roads/traffic. Needs render verify (train proportions, heights, shoreline)."
+        },
+        {
+          "by": "agent-opus-la",
+          "at": "2026-11-29T20:16:40Z",
+          "text": "done (bdebd9df): la_style._railway - coastal freight line with ballast bed (la_ground scan), wood sleepers (weathered_planks) every 0.6m, 2 rusty rails (metal_rust, ~1.44m gauge), locomotive + cab + 4 freight cars. C.is_la()-gated, clear of buildings/roads/traffic. Needs render verify (train proportions, heights)."
         }
       ]
     },
