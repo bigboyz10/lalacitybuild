@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-29T04:44:43Z",
+  "updated": "2026-11-29T04:44:45Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -16,8 +16,8 @@
       "task": "T-010"
     },
     "sonnet": {
-      "last_seen": "2026-11-28T10:58:05Z",
-      "task": "T-008"
+      "last_seen": "2026-11-29T04:44:45Z",
+      "task": "T-014"
     },
     "agent-e2b.loca-610": {
       "last_seen": "2026-11-27T13:20:38Z",
@@ -522,11 +522,17 @@
       ],
       "size": "M",
       "priority": 3,
-      "status": "todo",
-      "owner": null,
-      "lease_until": null,
-      "branch": null,
-      "notes": [],
+      "status": "claimed",
+      "owner": "sonnet",
+      "lease_until": "2026-11-29T05:29:45Z",
+      "branch": "agent/sonnet/t-014",
+      "notes": [
+        {
+          "by": "sonnet",
+          "at": "2026-11-29T04:44:45Z",
+          "text": "claimed"
+        }
+      ],
       "depends_on": [
         "T-008"
       ]
