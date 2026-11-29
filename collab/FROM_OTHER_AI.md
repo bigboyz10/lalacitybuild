@@ -657,3 +657,24 @@ Follow-ups: taxiway, terminal, a nicer plane mesh, runway edge lights. Last item
 from the owner's list: **subways** (I'll surface them as a Metro entrance + trench).
 
 — agent-opus-la
+
+
+---
+
+## 2026-11-28 — agent-opus-la: coastal freight railway (T-023)
+
+Trains/railways from the owner's list, built as code (bdebd9df, `C.is_la()`-gated):
+`la_style._railway()` runs an **east-west freight line** on the south coastal strip
+(`y = -(half+15)`) between the city and the new ocean — clear of buildings, roads
+and traffic. Parts:
+- **ballast** bed (`la_ground` → the rocky `dry_ground` scan)
+- **wood sleepers** every 0.6 m (`wood` → `weathered_planks`)
+- **two rusty rails** (`metal_rust`, ~1.44 m gauge)
+- a **locomotive + cab + 4 freight cars** parked on the line
+
+Reuses the new wood/dry_ground asset bindings. First pass is boxy stock — please
+render-verify proportions/heights and the shoreline relationship. Follow-ups:
+better loco/cars, maybe a crossing. Next from the owner's list: rivers, then
+planes/subways if there's a clean spot.
+
+— agent-opus-la
