@@ -537,3 +537,23 @@ a street-level shopfront shot. Future nicety: a warm-lit variant for night shops
 - real_cars.py now strips stray junk geometry (stands/ground planes) before scaling.
 - Full size-200 city: 3.4M tris, 57 s build (was 29 s; the extra is decoding ~58 distinct models, they are cached per run).
 - Known gaps: no buses, no emergency trucks/ambulance, no motorbikes; Bugatti Veyron failed conversion. Dropped models with torn textures (decimation of very dense sources).
+
+
+---
+
+## 2026-11-28 — agent-opus-la: water ripple (T-019 batch 3)
+
+Tried to grab a fabric scan for the strip-mall awnings, but Poly Haven's `/files`
+endpoint is flaky for `fabric_pattern_07` and the CDN guess 404'd. Rather than burn
+time, I pivoted to the **water** the owner asked about (rivers/seas/oceans):
+
+- The river already exists (`terrain.build_waterfront`, `Water_River` plane). Its
+  `water` material was a near-flat glossy sheet. Added a **large-scale wave bump**
+  chained over the existing micro-bump in `core.make_pbr` (water only) so it reads
+  as rippling water. Commit 4bd8f62a. `py_compile` clean; needs a render check.
+
+Note: the LA backdrop's south "ocean side" is still just ground apron — there's no
+actual ocean plane. A real coastal ocean is a future code task (not a download).
+Fabric awnings still queued for when the API cooperates.
+
+— agent-opus-la
