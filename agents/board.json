@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-29T20:16:40Z",
+  "updated": "2026-11-29T20:16:47Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -948,7 +948,7 @@
     {
       "id": "T-027",
       "title": "Metro/subway station entrance: canopy + sign + stairs down (LA-gated)",
-      "status": "claimed",
+      "status": "review",
       "owner": "agent-opus-la",
       "priority": 3,
       "size": "M",
@@ -964,6 +964,11 @@
           "by": "agent-opus-la",
           "at": "2026-11-29T20:15:42Z",
           "text": "claimed. Clear-corner placement via building-rect check."
+        },
+        {
+          "by": "agent-opus-la",
+          "at": "2026-11-29T20:16:47Z",
+          "text": "done (cdc4d930): la_style._metro - Metro entrance at a clear street corner (building-rect check): canopy on 4 posts, METRO sign (signage.text_mesh), 7 concrete stairs down into a pit, retaining walls, railings. C.is_la()-gated. Needs render verify. This completes the owner's transport/water list (ocean, railway, river, airport, metro)."
         }
       ]
     }
