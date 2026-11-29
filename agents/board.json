@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-29T18:49:05Z",
+  "updated": "2026-11-29T18:55:11Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -708,7 +708,7 @@
       "priority": 1,
       "status": "in_progress",
       "owner": "agent-la-fleet",
-      "lease_until": "2026-11-29T19:34:05Z",
+      "lease_until": "2026-11-29T19:40:11Z",
       "branch": "main",
       "notes": [
         {
@@ -720,6 +720,11 @@
           "by": "agent-opus-la",
           "at": "2026-11-29T18:49:05Z",
           "text": "batch 2: weathered_planks + wood binding. NOTE: a concurrent edit to assets_pbr.py dropped my base 'bark' binding (LA bindings/sun-bleach survived); re-added bark+wood. Watch for BINDINGS-block rewrites clobbering entries."
+        },
+        {
+          "by": "agent-opus-la",
+          "at": "2026-11-29T18:55:11Z",
+          "text": "batch 3: caban fabric set + awning fabric_* bindings (e3b462c5, a363eb60). Used RAW palette multiply (not normalised) so dark fabrics stay dark. Library now 22 sets. Next: transport/water as CODE (rail, river/coast) - not downloads."
         }
       ],
       "depends_on": []
