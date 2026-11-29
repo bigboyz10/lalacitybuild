@@ -665,6 +665,26 @@ def _railway(plan):
     print("  railway: {:.0f} m coastal freight line + 4 cars".format(L))
 
 
+def _river(plan):
+    """LA River: a sunken concrete-lined channel with a low trickle of water,
+    running north-south on the east strip. The concrete channel is the iconic LA
+    form. Owner asked for rivers. Clear of buildings; stops before the railway."""
+    col = C.col("CITY_LA")
+    half = plan["half"]
+    xc = half + 15.0
+    y0, y1 = -(half - 5.0), half + 20.0
+    L = y1 - y0
+    cy = (y0 + y1) * 0.5
+    add_box("LA_RiverBed", (8.0, L, 0.4), loc=(xc, cy, BASE_Z - 0.8),
+            mat="concrete_panel", collection=col)
+    for sx in (-4.0, 4.0):
+        add_box("LA_RiverWall_{:+.0f}".format(sx), (0.6, L, 2.6),
+                loc=(xc + sx, cy, BASE_Z + 0.3), mat="concrete_panel", collection=col)
+    add_box("LA_RiverWater", (2.5, L, 0.12), loc=(xc, cy, BASE_Z - 0.5),
+            mat="ocean_water", collection=col)
+    print("  river: {:.0f} m concrete channel".format(L))
+
+
 def build():
     if not C.is_la():
         return 0
@@ -674,6 +694,7 @@ def build():
     build_backdrop(R, plan)
     _ocean(plan)
     _railway(plan)
+    _river(plan)
     build_haze(plan)
     _la_fences(R, plan)
     return build_palms(R, plan)
