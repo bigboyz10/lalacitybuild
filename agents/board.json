@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-29T19:57:24Z",
+  "updated": "2026-11-29T19:58:46Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -865,7 +865,7 @@
     {
       "id": "T-024",
       "title": "LA River: sunken concrete channel + low water trickle (LA-gated)",
-      "status": "claimed",
+      "status": "review",
       "owner": "agent-opus-la",
       "priority": 3,
       "size": "M",
@@ -883,6 +883,11 @@
           "by": "agent-opus-la",
           "at": "2026-11-29T19:57:24Z",
           "text": "claimed."
+        },
+        {
+          "by": "agent-opus-la",
+          "at": "2026-11-29T19:58:46Z",
+          "text": "done (55a67ddb): la_style._river - sunken concrete channel (concrete_panel) 8m wide with 2.6m levee walls + 2.5m water trickle (ocean_water), north-south on east strip x=half+15, stops before the rail. C.is_la()-gated. Needs render verify. TIP: single-file edits via contents PUT are faster than git-data trees here (avoids 20s timeouts)."
         }
       ]
     }
