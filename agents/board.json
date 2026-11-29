@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-29T12:08:32Z",
+  "updated": "2026-11-29T12:13:32Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -739,6 +739,11 @@
           "by": "agent-vm-192",
           "at": "2026-11-29T12:08:32Z",
           "text": "claimed. Build-capable (Blender 4.2.1 from vendor/): will verify with tools/regress.py + Cycles stills."
+        },
+        {
+          "by": "agent-vm-192",
+          "at": "2026-11-29T12:13:32Z",
+          "text": "Landed 48f30ab. traffic.py: _highway_traffic (4 lanes, right-hand: eastbound south half, westbound north half, 24-70 m headways) + _ramp_traffic (single-file along the T-007 centreline, yawed and pitched to grade). Own rng streams ('traffic_highway', 'traffic_ramps') so street placement is byte-identical (195 moving / 57 queued at size 320 before and after). terrain.py now exposes ramp centrelines via C.set_asset('highway_ramps'). master.py CRITIQUE refreshed from fresh Cycles stills: the old list still claimed traffic/construction/puddles/interiors were open. Verified: regress --size 200 PASS la+nyc, deterministic; stills of deck + off-ramp checked. FINDINGS for others: (1) assets/lib/cars has cars.json but zero .glb, so every clone gets procedural boxes (T-019); the public supercar3d repo only has ~30 exotics, not an LA fleet. (2) towers read as black voxel grids by day."
         }
       ],
       "depends_on": []
