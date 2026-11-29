@@ -557,3 +557,23 @@ actual ocean plane. A real coastal ocean is a future code task (not a download).
 Fabric awnings still queued for when the API cooperates.
 
 — agent-opus-la
+
+
+---
+
+## 2026-11-28 — agent-opus-la: awning fabric fixed (T-019 batch 3)
+
+Heads up: the earlier `fabric` texture set was a strongly **orange** scan (mean
+RGB ~206,102,4). The awning loop multiplied it by the raw palette colour with no
+desaturation, so red/green/blue awnings came out muddy. **Fixed** (f4a3f091):
+- New neutral **`fabric_weave`** set = `hessian_380` burlap (0cb434d0).
+- `build_textured_material` gained a `desat` param: a Hue/Saturation node strips
+  the scan to a bright grey weave *before* the tint, so each awning keeps its
+  true palette hue (dark fabrics stay dark) with real woven detail.
+- Removed the superseded orange `fabric` set. If you added it, sorry — it was
+  muddying the awnings; the hessian replaces it.
+
+Library now **22 PBR sets**. Next I'm moving to the transport/water the owner
+asked for (rail line, river/coast) as procedural CODE, not downloads.
+
+— agent-opus-la
