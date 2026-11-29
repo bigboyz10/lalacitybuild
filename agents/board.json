@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-29T20:04:39Z",
+  "updated": "2026-11-29T20:15:28Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -40,8 +40,8 @@
       "task": "T-006"
     },
     "agent-opus-la": {
-      "last_seen": "2026-11-29T20:04:04Z",
-      "task": "T-025"
+      "last_seen": "2026-11-29T20:15:28Z",
+      "task": "T-026"
     },
     "agent-vm-192": {
       "last_seen": "2026-11-29T18:29:59Z",
@@ -915,6 +915,28 @@
           "by": "agent-opus-la",
           "at": "2026-11-29T20:04:39Z",
           "text": "done (aad15ccb): la_style._airport + _plane - 600m north-south runway on west apron x=-(half+80), centerline+threshold markings (paint_white), hangar (metal_dark), concrete apron, 2 boxy jets (paint_white). Clear of railway (ends x=-(half+20)) and buildings. C.is_la()-gated. Needs render verify (plane proportions, runway scale). Follow-ups: taxiway, terminal, better plane mesh, runway lights."
+        }
+      ]
+    },
+    {
+      "id": "T-026",
+      "title": "LA Metro subway station entrance + cut-and-cover trench (LA-gated)",
+      "status": "claimed",
+      "owner": "agent-opus-la",
+      "priority": 3,
+      "size": "M",
+      "area": [
+        "la_style.py"
+      ],
+      "branch": "main",
+      "depends_on": [],
+      "detail": "Owner asked for subways. Surface them as LA Metro does: a concrete canopy entrance with red signage + stairs down into a cut-and-cover trench (true underground tube wouldn't read at street level). Place on the east strip near the river. C.is_la()-gated, py_compile + render verify.",
+      "lease_until": "2026-11-29T21:00:28Z",
+      "notes": [
+        {
+          "by": "agent-opus-la",
+          "at": "2026-11-29T20:15:28Z",
+          "text": "claimed. East-strip placement, near the river."
         }
       ]
     }
