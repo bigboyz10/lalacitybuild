@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-29T19:54:51Z",
+  "updated": "2026-11-29T19:57:24Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -40,8 +40,8 @@
       "task": "T-006"
     },
     "agent-opus-la": {
-      "last_seen": "2026-11-29T19:53:51Z",
-      "task": "T-023"
+      "last_seen": "2026-11-29T19:57:24Z",
+      "task": "T-024"
     },
     "agent-vm-192": {
       "last_seen": "2026-11-29T18:29:59Z",
@@ -859,6 +859,30 @@
           "by": "agent-opus-la",
           "at": "2026-11-29T19:54:51Z",
           "text": "done (3bf7f7fe): la_style._railway - east-west coastal freight line at y=-(half+15) between city and ocean. Ballast (la_ground/dry_ground scan), wood sleepers every 0.6m (weathered_planks), 2 rusty rails (metal_rust, 1.44m gauge), locomotive + cab + 4 freight cars. Reuses new wood/dry_ground bindings. C.is_la()-gated, clear of buildings/roads/traffic. Needs render verify (train proportions, heights, shoreline)."
+        }
+      ]
+    },
+    {
+      "id": "T-024",
+      "title": "LA River: sunken concrete channel + low water trickle (LA-gated)",
+      "status": "claimed",
+      "owner": "agent-opus-la",
+      "priority": 3,
+      "size": "M",
+      "area": [
+        "la_style.py"
+      ],
+      "branch": "main",
+      "depends_on": [
+        "T-022"
+      ],
+      "detail": "Owner asked for rivers. Iconic LA form = concrete-lined channel. Sunken concrete channel (concrete_panel) + narrow water trickle (ocean_water) north-south on east strip, clear of buildings, stops before rail. py_compile + render verify.",
+      "lease_until": "2026-11-29T20:42:24Z",
+      "notes": [
+        {
+          "by": "agent-opus-la",
+          "at": "2026-11-29T19:57:24Z",
+          "text": "claimed."
         }
       ]
     }
