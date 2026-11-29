@@ -725,6 +725,63 @@ def _airport(plan):
     print("  airport: {:.0f} m runway + 2 jets".format(rw_len))
 
 
+def _metro(plan):
+    """LA Metro / subway station entrance: canopy on posts, a METRO sign, and
+    stairs descending into a pit with railings. Owner asked for subways; a true
+    underground tube would not read at street level, so we surface the entrance.
+    Placed at a clear street corner (checked against building rects)."""
+    col = C.col("CITY_LA")
+    rects = [b["rect"] for b in (C.get_asset("buildings", []) or [])
+             if isinstance(b, dict) and "rect" in b]
+
+    def inside(x, y):
+        return any(r[0] <= x <= r[2] and r[1] <= y <= r[3] for r in rects)
+
+    spot = None
+    for it in sorted(plan["intersections"], key=lambda i: i["x"] ** 2 + i["y"] ** 2):
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                x = it["x"] + sx * (it["w"] * 0.5 + 5.0)
+                y = it["y"] + sy * (it["h"] * 0.5 + 5.0)
+                if not inside(x, y):
+                    spot = (x, y); break
+            if spot: break
+        if spot: break
+    if not spot:
+        print("  metro: no clear corner found"); return
+    x, y = spot
+    add_box("LA_MetroCanopy", (5.5, 6.0, 0.25), loc=(x, y - 2.0, BASE_Z + 3.2),
+            mat="metal_dark", collection=col)
+    bm = bmesh.new()
+    for px in (-2.5, 2.5):
+        for py in (y + 0.8, y - 4.8):
+            _bar(bm, x + px, py, BASE_Z + 1.6, 0.18, 0.18, 3.2)
+    for sx in (-1.6, 1.6):
+        _bar(bm, x + sx, y - 1.8, BASE_Z + 0.9, 0.06, 5.5, 0.06)
+        for k in range(4):
+            _bar(bm, x + sx, y - k * 1.4, BASE_Z + 0.45, 0.05, 0.05, 0.9)
+    _finish("LA_MetroSteel", bm, "metal_dark", col)
+    bm = bmesh.new()
+    for k in range(7):
+        _bar(bm, x, y + 0.5 - k * 0.7, BASE_Z - k * 0.22, 3.0, 0.7, 0.22)
+    _finish("LA_MetroStairs", bm, "concrete", col)
+    for sx in (-1.7, 1.7):
+        add_box("LA_MetroWall_{:+.0f}".format(sx), (0.3, 6.5, 1.8),
+                loc=(x + sx, y - 2.5, BASE_Z - 0.6), mat="concrete", collection=col)
+    add_box("LA_MetroFloor", (3.5, 2.0, 0.2), loc=(x, y - 5.5, BASE_Z - 1.5),
+            mat="concrete", collection=col)
+    add_box("LA_MetroSign", (3.5, 0.25, 0.9), loc=(x, y + 1.2, BASE_Z + 3.6),
+            mat="metal_dark", collection=col)
+    try:
+        import signage
+        signage.text_mesh("METRO", "LA_MetroSignText", size=0.7, extrude=0.03,
+                          mat="paint_white", collection=col,
+                          loc=(x, y + 1.05, BASE_Z + 3.6), rot=(math.pi / 2, 0.0, 0.0))
+    except Exception:
+        pass
+    print("  metro: entrance at ({:.0f},{:.0f})".format(x, y))
+
+
 def build():
     if not C.is_la():
         return 0
@@ -736,6 +793,7 @@ def build():
     _railway(plan)
     _river(plan)
     _airport(plan)
+    _metro(plan)
     build_haze(plan)
     _la_fences(R, plan)
     return build_palms(R, plan)
