@@ -13,7 +13,7 @@
 #      length : real length in metres; model is scaled to it (default: native
 #               size if it is a plausible car size, else 4.6 m)
 #      front  : which Blender axis the nose points to after glTF import
-#               ("-y" default, "+y", "-x", "+x")
+#               ("auto" default = lower end of the long axis, or "-y"/"+y"/"-x"/"+x")
 #
 #  Off switches: CONFIG["real_cars"]=False, or no .glb files present.
 #  Gated by C.is_la() in vehicles._pick, so --look nyc is untouched.
@@ -26,8 +26,8 @@ from mathutils import Matrix, Vector
 
 _HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
 CAR_DIR = os.path.join(_HERE, "assets", "lib", "cars")
-FACE_BUDGET = 35000          # per model, after decimation
-_FRONT_ROT = {"-y": -90.0, "+y": 90.0, "-x": 0.0, "+x": 180.0}   # -> nose at -X
+FACE_BUDGET = 65000          # per model, after decimation
+_FRONT_ROT = {"-y": -90.0, "+y": 90.0, "-x": 0.0, "+x": 180.0}   # rotation putting the nose at -X
 
 _MODELS = None
 
@@ -65,7 +65,7 @@ def models():
             "path": os.path.join(CAR_DIR, fn),
             "weight": float(opts.get("weight", 1.0)),
             "length": opts.get("length"),
-            "front": opts.get("front", "-y"),
+            "front": opts.get("front", "auto"),
         }))
     return _MODELS
 
@@ -88,6 +88,27 @@ def maybe_pick(R, share=0.3):
     return ms[-1]
 
 
+def _detect_front(me):
+    """Nose = the lower end of the long axis (hood sits lower than the tail
+    deck/roofline on almost every car). Returns "-x", "+x", "-y" or "+y"."""
+    co = [v.co for v in me.vertices]
+    xs = [c.x for c in co]
+    ys = [c.y for c in co]
+    ax = 0 if (max(xs) - min(xs)) >= (max(ys) - min(ys)) else 1
+    vals = [c[ax] for c in co]
+    lo, hi = min(vals), max(vals)
+    span = hi - lo
+    zmin = min(c.z for c in co)
+
+    def end_h(sel):
+        z = sorted(c.z - zmin for c in co if sel(c[ax]))
+        return z[int(len(z) * 0.9)] if z else 0.0
+
+    h_lo = end_h(lambda a: a < lo + 0.15 * span)
+    h_hi = end_h(lambda a: a > hi - 0.15 * span)
+    return ("-" if h_lo <= h_hi else "+") + ("x" if ax == 0 else "y")
+
+
 def prototype_meshes(entry):
     """Import + decimate + join + normalise one model. Returns [mesh]."""
     before = set(bpy.data.objects)
@@ -101,18 +122,23 @@ def prototype_meshes(entry):
 
     total = sum(len(o.data.polygons) for o in meshes)
     ratio = min(1.0, FACE_BUDGET / float(total))
-    dg = bpy.context.evaluated_depsgraph_get()
     # capture every world matrix BEFORE touching parents: re-reading one after
     # its parent was reset gives a stale/wrong value and explodes the model
     world = {o.name: o.matrix_world.copy() for o in meshes}
+    mods = {}
+    if ratio < 1.0:                          # one depsgraph update for ALL parts
+        for o in meshes:
+            if len(o.data.polygons) > 60:
+                mod = o.modifiers.new("lod", 'DECIMATE')
+                mod.ratio = max(ratio, 0.03)
+                mods[o.name] = mod
+        bpy.context.view_layer.update()
+        dg = bpy.context.evaluated_depsgraph_get()
     for o in meshes:
         mw = world[o.name]
-        if ratio < 1.0:
-            mod = o.modifiers.new("lod", 'DECIMATE')
-            mod.ratio = max(ratio, 0.03)
-            dg.update()
+        if o.name in mods:
             me = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
-            o.modifiers.remove(mod)
+            o.modifiers.remove(mods[o.name])
             o.data = me
         o.parent = None
         o.data.transform(mw)
@@ -127,7 +153,8 @@ def prototype_meshes(entry):
     me = act.data
 
     # ---- normalise: nose to -X, real scale, centred, wheels on z=0
-    rot = math.radians(_FRONT_ROT.get(entry["front"], -90.0))
+    front = entry["front"] if entry["front"] in _FRONT_ROT else _detect_front(me)
+    rot = math.radians(_FRONT_ROT[front])
     me.transform(Matrix.Rotation(rot, 4, 'Z'))
     xs = [v.co.x for v in me.vertices]
     ys = [v.co.y for v in me.vertices]

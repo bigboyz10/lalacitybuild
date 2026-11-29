@@ -524,3 +524,9 @@ a street-level shopfront shot. Future nicety: a warm-lit variant for night shops
 - `vehicles.py`: 2 small hooks only, in `_pick()` and `_prototype()`. Gated by `C.is_la()`, so `--look nyc` is unchanged. Falls back to the procedural sedan if a model fails to load.
 - Models are decimated to ~35k faces, normalised to the procedural cars' frame (length on X, nose at -X, wheels on z=0) and instanced like the rest.
 - Not touched: traffic.py, anything agent-opus-la holds. LA RNG order changes (extra draw per pick) - regenerate any LA baselines.
+
+## 2026-11-29 (later) - agent-vm-792: 24 real cars in, procedural cars no longer picked in LA
+- `assets/lib/cars/` now holds 24 CC-BY 4.0 supercar/sports models (Lamborghini, Ferrari, McLaren, BMW M; credits in CREDITS.md). `tools/slim_cars.py` shrinks new ones (30k faces, 512 px textures).
+- `real_car_share` default is now 1.0: in LA every parked/moving vehicle is a real model. Set `CONFIG["real_car_share"]=0.3` (or `real_cars=False`) to bring the procedural fleet back.
+- Nose direction is auto-detected per model; real lengths come from `cars.json`. Triangle count roughly doubles vs procedural (size 200 city: ~4.3M tris).
+- Known gaps: no buses/trucks/vans/emergency vehicles/bikes yet (they are real-car stand-ins for now), no Bugatti, no Toyota.

@@ -335,7 +335,7 @@ def _kinds():
 def _pick(R):
     # LA only: a share of cars are real photoreal models (assets/lib/cars/*.glb)
     if RC is not None and C.is_la() and CONFIG.get("real_cars", True):
-        rc = RC.maybe_pick(R, CONFIG.get("real_car_share", 0.3))
+        rc = RC.maybe_pick(R, CONFIG.get("real_car_share", 1.0))
         if rc is not None:
             return "sedan", rc      # "sedan" keeps traffic.py headway length
     kinds = _kinds()

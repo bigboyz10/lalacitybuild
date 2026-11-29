@@ -2,5 +2,74 @@
  "ferrari_458.glb": {
   "front": "+y",
   "length": 4.53
+ },
+ "car_concept.glb": {
+  "length": 4.36
+ },
+ "bmw_m2.glb": {
+  "length": 4.58
+ },
+ "bmw_m3.glb": {
+  "length": 4.8
+ },
+ "bmw_m4.glb": {
+  "length": 4.79
+ },
+ "ferrari_cilindri.glb": {
+  "length": 4.9
+ },
+ "ferrari_f40.glb": {
+  "length": 4.36
+ },
+ "ferrari_f430.glb": {
+  "length": 4.51
+ },
+ "ferrari_f488.glb": {
+  "length": 4.57
+ },
+ "ferrari_f812.glb": {
+  "length": 4.66
+ },
+ "ferrari_roma-2020.glb": {
+  "length": 4.66
+ },
+ "ferrari_sf90.glb": {
+  "length": 4.71
+ },
+ "lamborghini_aventador.glb": {
+  "length": 4.84
+ },
+ "lamborghini_estoque-2008.glb": {
+  "length": 4.9
+ },
+ "lamborghini_huracan.glb": {
+  "length": 4.52
+ },
+ "lamborghini_lanzador-2023.glb": {
+  "length": 4.95
+ },
+ "lamborghini_revuelto.glb": {
+  "length": 4.95
+ },
+ "lamborghini_temerario.glb": {
+  "length": 4.7
+ },
+ "lamborghini_urus-2019.glb": {
+  "length": 5.11
+ },
+ "mclaren_570s-2016.glb": {
+  "length": 4.53
+ },
+ "mclaren_artura-2023.glb": {
+  "length": 4.54
+ },
+ "mclaren_elva-2021.glb": {
+  "length": 4.61
+ },
+ "mclaren_f1lm.glb": {
+  "length": 4.29
+ },
+ "mclaren_gt-2020.glb": {
+  "length": 4.68
  }
 }
