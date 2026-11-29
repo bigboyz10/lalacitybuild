@@ -685,6 +685,46 @@ def _river(plan):
     print("  river: {:.0f} m concrete channel".format(L))
 
 
+def _plane(bm, x, y):
+    """One boxy regional jet pointing north (+y), added into a shared bmesh."""
+    _bar(bm, x, y, BASE_Z + 2.6, 3.0, 28.0, 3.0)          # fuselage
+    _bar(bm, x, y + 1.0, BASE_Z + 2.0, 32.0, 4.5, 0.5)    # main wing
+    _bar(bm, x, y - 12.5, BASE_Z + 5.0, 0.5, 3.5, 5.0)    # tail fin
+    _bar(bm, x, y - 12.5, BASE_Z + 3.2, 11.0, 2.8, 0.4)   # horizontal stab
+    for sx in (-8.0, 8.0):
+        _bar(bm, x + sx, y + 2.0, BASE_Z + 1.4, 1.6, 3.5, 1.6)  # engines
+
+
+def _airport(plan):
+    """Small regional airport on the west apron: runway + markings, a hangar and
+    a couple of parked jets. Owner asked for planes. Clear of the railway (which
+    ends further east) and of buildings. C.is_la()-gated via build()."""
+    col = C.col("CITY_LA")
+    half = plan["half"]
+    xc = -(half + 80.0)
+    rw_len, rw_w = 600.0, 30.0
+    add_box("LA_Runway", (rw_w, rw_len, 0.2), loc=(xc, 0.0, BASE_Z + 0.1),
+            mat="asphalt", collection=col)
+    bm = bmesh.new()
+    for i in range(int(rw_len / 20.0)):
+        _bar(bm, xc, -rw_len * 0.5 + 10.0 + i * 20.0, BASE_Z + 0.22, 0.9, 8.0, 0.02)
+    for end in (-1, 1):
+        for k in range(-3, 4):
+            if k == 0:
+                continue
+            _bar(bm, xc + k * 3.2, end * (rw_len * 0.5 - 14.0), BASE_Z + 0.22, 1.6, 20.0, 0.02)
+    _finish("LA_RunwayMarkings", bm, "paint_white", col)
+    add_box("LA_Hangar", (40.0, 30.0, 12.0), loc=(xc - 45.0, -100.0, BASE_Z + 6.0),
+            mat="metal_dark", collection=col)
+    add_box("LA_Apron", (50.0, 120.0, 0.15), loc=(xc + 30.0, 40.0, BASE_Z + 0.08),
+            mat="concrete", collection=col)
+    bm = bmesh.new()
+    _plane(bm, xc + 30.0, 70.0)
+    _plane(bm, xc + 30.0, 20.0)
+    _finish("LA_Planes", bm, "paint_white", col)
+    print("  airport: {:.0f} m runway + 2 jets".format(rw_len))
+
+
 def build():
     if not C.is_la():
         return 0
@@ -695,6 +735,7 @@ def build():
     _ocean(plan)
     _railway(plan)
     _river(plan)
+    _airport(plan)
     build_haze(plan)
     _la_fences(R, plan)
     return build_palms(R, plan)
