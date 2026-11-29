@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-29T04:57:32Z",
+  "updated": "2026-11-29T05:05:29Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -522,15 +522,20 @@
       ],
       "size": "M",
       "priority": 3,
-      "status": "claimed",
+      "status": "review",
       "owner": "sonnet",
-      "lease_until": "2026-11-29T05:42:32Z",
+      "lease_until": null,
       "branch": "agent/sonnet/t-014",
       "notes": [
         {
           "by": "sonnet",
           "at": "2026-11-29T04:44:45Z",
           "text": "claimed"
+        },
+        {
+          "by": "sonnet",
+          "at": "2026-11-29T05:05:29Z",
+          "text": "Ready for review: https://github.com/bigboyz10/lalacitybuild/pull/4 (branch agent/sonnet/t-014, 54a61a0). --weather dry|wet|overcast, comma separable, default dry = identical to main (verified la+nyc object/tri counts). wet: new weather.py darkens/glosses road+pavement materials by splicing nodes after existing inputs (works with assets_pbr textures), damp sidewalk patches, 3.4x puddles in story.py. overcast: grey dome, soft sun, +2 stops. regress.py --size 200 PASS. NOT checked: EEVEE, overcast with golden/night."
         }
       ],
       "depends_on": [
