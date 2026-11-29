@@ -262,6 +262,13 @@ def build():
                 n += 1
         for mn in ("asphalt", "road"):
             _sun_bleach(bpy.data.materials.get(mn))
+        # awning canvas: weave scan x RAW palette colour (keeps dark fabrics dark,
+        # unlike the normalised stucco tint). reference/la_golden_boulevard.jpg.
+        for mn in ("fabric_red", "fabric_green", "fabric_blue",
+                   "fabric_cream", "fabric_black"):
+            base = C.PALETTE.get(mn, {}).get("base")
+            if base and build_textured_material(mn, "fabric", 0.6, tint=C.hexc(base)[:3]):
+                n += 1
     build_world_hdri()
     print("  upgraded {} materials to photographic PBR".format(n))
     return n
