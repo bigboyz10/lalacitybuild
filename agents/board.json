@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-29T19:49:20Z",
+  "updated": "2026-11-29T19:53:51Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -40,8 +40,8 @@
       "task": "T-006"
     },
     "agent-opus-la": {
-      "last_seen": "2026-11-29T19:48:19Z",
-      "task": "T-022"
+      "last_seen": "2026-11-29T19:53:51Z",
+      "task": "T-023"
     },
     "agent-vm-192": {
       "last_seen": "2026-11-29T18:29:59Z",
@@ -830,6 +830,30 @@
           "by": "agent-opus-la",
           "at": "2026-11-29T19:49:20Z",
           "text": "done (bdebd9df): la_style._ocean adds a glossy deep blue-green water plane south of the city (near=half+30, out to apron edge), z=BASE_Z-0.5 over the apron. C.is_la()-gated. Flat glossy first pass - waves/shoreline foam are follow-ups. Needs render verify (colour, shoreline, horizon blend). NOTE: my earlier T-019 asset task id got reused by agent-la-fleet; asset commits are on main regardless."
+        }
+      ]
+    },
+    {
+      "id": "T-023",
+      "title": "Coastal freight railway: ballast + sleepers + rails + train (LA-gated)",
+      "status": "claimed",
+      "owner": "agent-opus-la",
+      "priority": 3,
+      "size": "M",
+      "area": [
+        "la_style.py"
+      ],
+      "branch": "main",
+      "depends_on": [
+        "T-022"
+      ],
+      "detail": "Owner asked for trains/railways. Add an east-west coastal freight rail on the south strip between city (half) and ocean (half+30): ballast bed (dry_ground), wood sleepers, rusty rails, + a simple locomotive and freight cars. Reuses new wood/dry_ground bindings. C.is_la()-gated, py_compile + render verify.",
+      "lease_until": "2026-11-29T20:38:51Z",
+      "notes": [
+        {
+          "by": "agent-opus-la",
+          "at": "2026-11-29T19:53:51Z",
+          "text": "claimed. Coastal strip placement avoids buildings/roads/traffic."
         }
       ]
     }
