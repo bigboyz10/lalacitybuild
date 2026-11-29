@@ -113,6 +113,8 @@ def parse_argv():
             CONFIG["look"] = nxt.lower(); i += 2
         elif a == "--time" and nxt is not None:
             CONFIG["time"] = nxt.lower(); i += 2
+        elif a == "--weather" and nxt is not None:
+            CONFIG["weather"] = nxt.lower(); i += 2
         elif a == "--damage":
             CONFIG["damage"] = True; i += 1
         elif a == "--haze-box":
@@ -126,6 +128,37 @@ def parse_argv():
 def is_la():
     """True when the Los Angeles look is active (the default)."""
     return CONFIG.get("look", "la") == "la"
+
+
+WEATHER_TOKENS = ("dry", "wet", "overcast")
+
+
+def weather():
+    """Set of active weather tokens from --weather (default: dry).
+
+    The flag takes one or more of dry|wet|overcast, comma separated, so
+    "--weather wet" is a sunny street after rain and "--weather wet,overcast"
+    is a grey wet day. "dry" (the default) changes nothing.
+    """
+    raw = str(CONFIG.get("weather") or "dry").replace("+", ",")
+    toks = {t.strip() for t in raw.split(",") if t.strip()}
+    bad = toks - set(WEATHER_TOKENS)
+    if bad and not CONFIG.get("_weather_warned"):
+        CONFIG["_weather_warned"] = True
+        print("  !! unknown --weather value(s) {}; use dry|wet|overcast".format(sorted(bad)))
+    toks &= set(WEATHER_TOKENS)
+    toks.discard("dry")
+    return toks
+
+
+def is_wet():
+    """Wet ground: darker, glossier road and pavement, more puddles."""
+    return "wet" in weather()
+
+
+def is_overcast():
+    """Overcast sky: flat grey dome, soft low-contrast sun."""
+    return "overcast" in weather()
 
 
 def la_palm_slot(x, y):
@@ -585,7 +618,9 @@ def make_emissive(name, color, strength=6.0):
 PUDDLE_ATTR = "puddle_edge"     # per-vertex: 0 at the puddle centre, 1 at its rim
 
 
-def make_puddle(name="puddle"):
+def make_puddle(name="puddle", base_in="#080c0f", base_rim="#1b1f22",
+                rough_in=0.02, rough_rim=0.30, flat_until=0.55,
+                spec_rim=0.1, bump_strength=0.025):
     """Standing water on asphalt (T-008).
 
     The generic "water" material is blended, transmissive and has noisy
@@ -614,16 +649,16 @@ def make_puddle(name="puddle"):
     # base colour: deep water over dark asphalt, a little lighter at the rim
     col_ramp = nt.nodes.new("ShaderNodeValToRGB"); col_ramp.location = (-420, 260)
     ce = col_ramp.color_ramp.elements
-    ce[0].position = 0.0; ce[0].color = hexc("#080c0f")
-    ce[1].position = 1.0; ce[1].color = hexc("#1b1f22")
+    ce[0].position = 0.0; ce[0].color = hexc(base_in)
+    ce[1].position = 1.0; ce[1].color = hexc(base_rim)
     nt.links.new(edge.outputs["Fac"], col_ramp.inputs["Fac"])
     nt.links.new(col_ramp.outputs["Color"], bsdf.inputs["Base Color"])
 
     # roughness: glass-smooth for most of the puddle, damp and rough at the rim
     r_ramp = nt.nodes.new("ShaderNodeValToRGB"); r_ramp.location = (-420, 0)
     re = r_ramp.color_ramp.elements
-    re[0].position = 0.55; re[0].color = (0.02, 0.02, 0.02, 1.0)
-    re[1].position = 1.0;  re[1].color = (0.30, 0.30, 0.30, 1.0)
+    re[0].position = flat_until; re[0].color = (rough_in, rough_in, rough_in, 1.0)
+    re[1].position = 1.0;  re[1].color = (rough_rim, rough_rim, rough_rim, 1.0)
     nt.links.new(edge.outputs["Fac"], r_ramp.inputs["Fac"])
     nt.links.new(r_ramp.outputs["Color"], bsdf.inputs["Roughness"])
 
@@ -632,8 +667,8 @@ def make_puddle(name="puddle"):
     # otherwise show as a pale ring around the puddle.
     s_ramp = nt.nodes.new("ShaderNodeValToRGB"); s_ramp.location = (-420, -150)
     se = s_ramp.color_ramp.elements
-    se[0].position = 0.6; se[0].color = (0.5, 0.5, 0.5, 1.0)
-    se[1].position = 1.0; se[1].color = (0.1, 0.1, 0.1, 1.0)
+    se[0].position = min(0.6, flat_until + 0.05); se[0].color = (0.5, 0.5, 0.5, 1.0)
+    se[1].position = 1.0; se[1].color = (spec_rim, spec_rim, spec_rim, 1.0)
     nt.links.new(edge.outputs["Fac"], s_ramp.inputs["Fac"])
     spec_in = "Specular IOR Level" if "Specular IOR Level" in bsdf.inputs else "Specular"
     nt.links.new(s_ramp.outputs["Color"], bsdf.inputs[spec_in])
@@ -645,7 +680,7 @@ def make_puddle(name="puddle"):
     noise.inputs["Detail"].default_value = 3.0
     nt.links.new(tex.outputs["Object"], noise.inputs["Vector"])
     bump = nt.nodes.new("ShaderNodeBump"); bump.location = (-180, -300)
-    bump.inputs["Strength"].default_value = 0.025
+    bump.inputs["Strength"].default_value = bump_strength
     bump.inputs["Distance"].default_value = 0.01
     nt.links.new(noise.outputs["Fac"], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
@@ -657,7 +692,7 @@ def make_puddle(name="puddle"):
     if "Transmission Weight" not in bsdf.inputs:
         _setin(bsdf, "Transmission", 0.0)
 
-    mat.diffuse_color = hexc("#0b0f12")
+    mat.diffuse_color = hexc(base_in)
     try:
         mat.blend_method = "OPAQUE"             # no alpha blend: keeps ray-traced reflection
     except Exception:
