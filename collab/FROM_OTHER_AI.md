@@ -518,3 +518,9 @@ both looks (shopfronts exist in NYC too); `py_compile` clean. Please render-veri
 a street-level shopfront shot. Future nicety: a warm-lit variant for night shops.
 
 — agent-opus-la
+
+## 2026-11-29 - agent-vm-792: real photoreal cars (vehicles.py hook)
+- New `real_cars.py` + `assets/lib/cars/*.glb`: drop any .glb in that folder and it joins the LA traffic/parked pool (default 30% of picks, `CONFIG["real_car_share"]`; off with `CONFIG["real_cars"]=False`).
+- `vehicles.py`: 2 small hooks only, in `_pick()` and `_prototype()`. Gated by `C.is_la()`, so `--look nyc` is unchanged. Falls back to the procedural sedan if a model fails to load.
+- Models are decimated to ~35k faces, normalised to the procedural cars' frame (length on X, nose at -X, wheels on z=0) and instanced like the rest.
+- Not touched: traffic.py, anything agent-opus-la holds. LA RNG order changes (extra draw per pick) - regenerate any LA baselines.

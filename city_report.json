@@ -1,25 +1,133 @@
 {
- "objects": 39,
- "triangles": 38196,
+ "objects": 2543,
+ "triangles": 2114441,
  "collections": {
   "CITY": {
    "objects": 0,
    "triangles": 0
   },
+  "CITY_Animals": {
+   "objects": 218,
+   "triangles": 49966
+  },
+  "CITY_Animals_src": {
+   "objects": 11,
+   "triangles": 2706
+  },
+  "CITY_Assets": {
+   "objects": 6,
+   "triangles": 1096
+  },
+  "CITY_Buildings": {
+   "objects": 5,
+   "triangles": 188
+  },
   "CITY_Construction": {
-   "objects": 39,
-   "triangles": 38196
+   "objects": 21,
+   "triangles": 23404
+  },
+  "CITY_Enhance": {
+   "objects": 3,
+   "triangles": 240
+  },
+  "CITY_FacadeDetail": {
+   "objects": 7,
+   "triangles": 162
+  },
+  "CITY_LA": {
+   "objects": 91,
+   "triangles": 97323
+  },
+  "CITY_LA_src": {
+   "objects": 19,
+   "triangles": 19532
+  },
+  "CITY_Lib_src": {
+   "objects": 32,
+   "triangles": 61798
+  },
+  "CITY_Library": {
+   "objects": 638,
+   "triangles": 693500
+  },
+  "CITY_Lighting": {
+   "objects": 3,
+   "triangles": 56
+  },
+  "CITY_LOD_src": {
+   "objects": 22,
+   "triangles": 19356
+  },
+  "CITY_People": {
+   "objects": 48,
+   "triangles": 17496
+  },
+  "CITY_People_src": {
+   "objects": 33,
+   "triangles": 12644
+  },
+  "CITY_Props": {
+   "objects": 15,
+   "triangles": 2148
+  },
+  "CITY_Roads": {
+   "objects": 29,
+   "triangles": 1896
+  },
+  "CITY_Roofs": {
+   "objects": 13,
+   "triangles": 298
+  },
+  "CITY_Sidewalks": {
+   "objects": 8,
+   "triangles": 3204
+  },
+  "CITY_Signage": {
+   "objects": 5,
+   "triangles": 2236
+  },
+  "CITY_Story": {
+   "objects": 7,
+   "triangles": 1180
+  },
+  "CITY_Terrain": {
+   "objects": 564,
+   "triangles": 44763
+  },
+  "CITY_Traffic": {
+   "objects": 271,
+   "triangles": 645230
+  },
+  "CITY_Trees": {
+   "objects": 316,
+   "triangles": 276569
+  },
+  "CITY_Trees_src": {
+   "objects": 30,
+   "triangles": 25556
+  },
+  "CITY_Utilities": {
+   "objects": 38,
+   "triangles": 1256
+  },
+  "CITY_Vegetation": {
+   "objects": 8,
+   "triangles": 842
+  },
+  "CITY_Vehicles": {
+   "objects": 82,
+   "triangles": 109796
   }
  },
  "config": {
   "seed": 1337,
-  "city_size": 520.0,
+  "city_size": 200.0,
   "density": 0.85,
   "quality": "preview",
   "render": false,
   "export": false,
   "only": [],
-  "out_dir": "/home/user/workspace",
+  "out_dir": "/home/claude/lalacitybuild",
   "samples_preview": 48,
   "samples_high": 320,
   "render_res": [

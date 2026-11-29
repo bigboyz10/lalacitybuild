@@ -16,6 +16,10 @@ if _HERE not in sys.path:
 import core as C
 from core import CONFIG, U, rng, plan_city
 import roads
+try:
+    import real_cars as RC          # drop-in .glb cars, see real_cars.py
+except ImportError:
+    RC = None
 
 BASE_Z = 0.15
 ROAD_Z = 0.02
@@ -329,6 +333,11 @@ def _kinds():
 
 
 def _pick(R):
+    # LA only: a share of cars are real photoreal models (assets/lib/cars/*.glb)
+    if RC is not None and C.is_la() and CONFIG.get("real_cars", True):
+        rc = RC.maybe_pick(R, CONFIG.get("real_car_share", 0.3))
+        if rc is not None:
+            return "sedan", rc      # "sedan" keeps traffic.py headway length
     kinds = _kinds()
     total = sum(w for _, w, _ in kinds)
     t = R.uniform(0, total)
@@ -355,6 +364,15 @@ def _prototype(fn):
     hit = _PROTO.get(key)
     if hit is not None:
         return hit[1]
+    ent = getattr(fn, "real_entry", None)
+    if ent is not None:
+        try:
+            meshes = RC.prototype_meshes(ent)
+        except Exception as e:                      # never break the city build
+            print("[real_cars] {} failed ({}), using procedural sedan".format(ent["name"], e))
+            meshes = _prototype(KINDS[0][2])
+        _PROTO[key] = (fn, meshes)
+        return meshes
     meshes = []
     for part, mat in fn():
         bmesh.ops.recalc_face_normals(part.bm, faces=part.bm.faces)
