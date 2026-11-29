@@ -358,16 +358,17 @@ def _pick(R):
 _PROTO = {}
 
 
-def _prototype(fn):
-    """Build one vehicle kind once; later placements link to these meshes."""
-    key = id(fn)
+def _prototype(fn, tier=0):
+    """Build one vehicle kind once; later placements link to these meshes.
+    Real cars are cached per LOD tier as well (T-019)."""
+    key = (id(fn), tier)
     hit = _PROTO.get(key)
     if hit is not None:
         return hit[1]
     ent = getattr(fn, "real_entry", None)
     if ent is not None:
         try:
-            meshes = RC.prototype_meshes(ent)
+            meshes = RC.prototype_meshes(ent, tier)
         except Exception as e:                      # never break the city build
             print("[real_cars] {} failed ({}), using procedural sedan".format(ent["name"], e))
             meshes = _prototype(KINDS[0][2])
@@ -389,7 +390,11 @@ def _prototype(fn):
 def place_instanced(name, fn, collection, x, y, rot, z=ROAD_Z):
     """Place a vehicle as linked duplicates of its cached prototype meshes."""
     out = []
-    for i, me in enumerate(_prototype(fn)):
+    tier = 0
+    if (RC is not None and getattr(fn, "real_entry", None) is not None
+            and CONFIG.get("real_car_lod", True) and CONFIG.get("band_lod", True)):
+        tier = RC.lod_tier(x, y)          # T-019: distance LOD for real cars
+    for i, me in enumerate(_prototype(fn, tier)):
         ob = bpy.data.objects.new("{}_{}".format(name, i), me)
         ob.location = (x, y, z)
         ob.rotation_euler = (0.0, 0.0, rot)

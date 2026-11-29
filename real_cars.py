@@ -27,7 +27,16 @@ from mathutils import Matrix, Vector
 
 _HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
 CAR_DIR = os.path.join(_HERE, "assets", "lib", "cars")
-FACE_BUDGET = 65000          # per model, after decimation
+FACE_BUDGET = 24000          # per model import cap, in faces (the pack is pre-slimmed)
+# T-019: distance LOD.  A real car averaged 34,926 triangles in the first build
+# (city_report.json: CITY_Traffic 66 objects / 2,305,120 tris).  With every LA
+# vehicle real that is ~15.9M tris at --size 200 against a 1.45M baseline, which
+# fails tools/regress.py and makes the 900 m default unrenderable on CPU.  Cars
+# are small on screen: only the ones near the cameras need the full model.
+# (radius in metres from the city origin, triangle budget) - first match wins.
+LOD_TIERS = ((28.0, 14000), (110.0, 1600), (float("inf"), 450))
+_LOD_CACHE = {}
+_BASE = {}
 _FRONT_ROT = {"-y": -90.0, "+y": 90.0, "-x": 0.0, "+x": 180.0}   # rotation putting the nose at -X
 
 _MODELS = None
@@ -57,9 +66,15 @@ def models():
             manifest = json.load(open(mp))
         except Exception as e:
             print("[real_cars] bad cars.json:", e)
-    for fn in sorted(os.listdir(CAR_DIR)):
-        if not fn.lower().endswith(".glb"):
-            continue
+    names = [fn for fn in sorted(os.listdir(CAR_DIR)) if fn.lower().endswith(".glb")]
+    if manifest and not names:
+        # Silent fallback is how a 106-model fleet ships with zero models in the
+        # repo: .gitignore ignores *.glb below assets/lib/, so the binaries never
+        # got committed.  Say so loudly instead of quietly building plastic cars.
+        print("[real_cars] WARNING: cars.json lists {} models but {} has no .glb "
+              "files - LA is falling back to procedural cars. Run "
+              "python3 tools/fetch_cars.py".format(len(manifest), CAR_DIR))
+    for fn in names:
         opts = manifest.get(fn, {})
         _MODELS.append(RealCar({
             "name": os.path.splitext(fn)[0],
@@ -133,8 +148,8 @@ def _detect_front(me):
     return ("-" if h_lo <= h_hi else "+") + ("x" if ax == 0 else "y")
 
 
-def prototype_meshes(entry):
-    """Import + decimate + join + normalise one model. Returns [mesh]."""
+def _build_base(entry):
+    """Import + decimate + join + normalise one model. Returns the mesh."""
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=entry["path"])
     new = [o for o in bpy.data.objects if o not in before]
@@ -205,4 +220,54 @@ def prototype_meshes(entry):
             bpy.data.objects.remove(ob, do_unlink=True)
     print("[real_cars] {}: {} -> {} faces, {:.2f} m long".format(
         entry["name"], total, len(me.polygons), length * s))
+    return me
+
+
+def _tris(me):
+    return sum(len(p.vertices) - 2 for p in me.polygons)
+
+
+def lod_tier(x, y):
+    """Which LOD tier a car at (x, y) belongs to.  Same origin-relative rule as
+    the scanned-library LOD from T-010, so --no-lod disables both."""
+    d = math.hypot(x, y)
+    for i, (radius, _budget) in enumerate(LOD_TIERS):
+        if d <= radius:
+            return i
+    return len(LOD_TIERS) - 1
+
+
+def _decimate(me, tri_budget, name):
+    """One decimated copy of `me`, materials preserved.  Never touches the base."""
+    n = _tris(me)
+    if n <= tri_budget:
+        return me
+    ob = bpy.data.objects.new("TmpCarLOD", me)
+    bpy.context.scene.collection.objects.link(ob)
+    mod = ob.modifiers.new("lod", 'DECIMATE')
+    mod.ratio = max(tri_budget / float(n), 0.01)
+    dg = bpy.context.evaluated_depsgraph_get()
+    out = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
+    bpy.data.objects.remove(ob, do_unlink=True)
+    out.name = name
+    out.update()
+    return out
+
+
+def prototype_meshes(entry, tier=0):
+    """Meshes for one model at one LOD tier.  The import happens once per model;
+    tiers are decimated from that cached base, never re-imported."""
+    name = entry["name"]
+    base = _BASE.get(name)
+    if base is None:
+        base = _build_base(entry)
+        _BASE[name] = base
+    if tier <= 0:
+        return [_decimate(base, LOD_TIERS[0][1], "VehProto_real_" + name)] if _tris(base) > LOD_TIERS[0][1] else [base]
+    key = (name, tier)
+    me = _LOD_CACHE.get(key)
+    if me is None:
+        budget = LOD_TIERS[min(tier, len(LOD_TIERS) - 1)][1]
+        me = _decimate(base, budget, "VehProto_real_{}_lod{}".format(name, tier))
+        _LOD_CACHE[key] = me
     return [me]
