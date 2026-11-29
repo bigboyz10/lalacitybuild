@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Restore the real-car model pack (T-019).
+
+    python3 tools/fetch_cars.py                 # cars_pack.zip from release cars-v1
+    python3 tools/fetch_cars.py --list          # what the release carries
+    python3 tools/fetch_cars.py --url URL       # any zip with the same layout
+    python3 tools/fetch_cars.py --force         # re-download over existing files
+
+Why this exists: assets/lib/cars/cars.json listed 106 models while the folder
+held zero .glb, because .gitignore ignores *.glb and the un-ignore rule only
+covers assets/lib/*.glb, not the cars/ subfolder. Every clone therefore built
+procedural cars while the manifest claimed a photoreal fleet. The binaries are
+too big for git (106 models), so they ship as a release asset like city.blend.
+
+No third-party modules; works on a bare python3.
+"""
+import argparse, hashlib, json, os, sys, urllib.request, zipfile, io, shutil
+
+REPO = "bigboyz10/lalacitybuild"
+HERE = os.path.dirname(os.path.abspath(__file__))
+DEST = os.path.normpath(os.path.join(HERE, "..", "assets", "lib", "cars"))
+KEEP = (".glb", ".json", ".md")
+
+
+def _get(url, timeout=120):
+    req = urllib.request.Request(url, headers={"User-Agent": "lalacitybuild-fetch-cars",
+                                               "Accept": "application/octet-stream"})
+    return urllib.request.urlopen(req, timeout=timeout).read()
+
+
+def release(tag):
+    url = "https://api.github.com/repos/%s/releases/tags/%s" % (REPO, tag)
+    req = urllib.request.Request(url, headers={"User-Agent": "lalacitybuild-fetch-cars",
+                                               "Accept": "application/vnd.github+json"})
+    return json.load(urllib.request.urlopen(req, timeout=60))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tag", default="cars-v1")
+    ap.add_argument("--url", default=None)
+    ap.add_argument("--list", action="store_true")
+    ap.add_argument("--force", action="store_true")
+    a = ap.parse_args()
+
+    url, sha_url = a.url, None
+    if not url:
+        try:
+            rel = release(a.tag)
+        except Exception as e:
+            print("[fetch_cars] no release '%s' yet (%s)." % (a.tag, e))
+            print("[fetch_cars] whoever holds the models: python3 tools/pack_cars.py,")
+            print("             then publish dist/cars_pack.zip as release '%s'." % a.tag)
+            return 2
+        assets = {x["name"]: x["browser_download_url"] for x in rel.get("assets", [])}
+        if a.list:
+            for n, u in assets.items():
+                print("  %-24s %s" % (n, u))
+            return 0
+        url = assets.get("cars_pack.zip")
+        sha_url = assets.get("cars_pack.sha256")
+        if not url:
+            print("[fetch_cars] release '%s' has no cars_pack.zip" % a.tag)
+            return 2
+
+    print("[fetch_cars] downloading", url)
+    blob = _get(url)
+    if sha_url:
+        want = _get(sha_url).decode().split()[0].strip()
+        got = hashlib.sha256(blob).hexdigest()
+        if want != got:
+            print("[fetch_cars] SHA256 MISMATCH want %s got %s" % (want, got))
+            return 1
+        print("[fetch_cars] sha256 ok", got[:16])
+    os.makedirs(DEST, exist_ok=True)
+    n_new = n_skip = 0
+    with zipfile.ZipFile(io.BytesIO(blob)) as z:
+        for info in z.infolist():
+            name = os.path.basename(info.filename)
+            if info.is_dir() or not name.lower().endswith(KEEP):
+                continue
+            if ".." in info.filename or info.filename.startswith("/"):
+                continue
+            out = os.path.join(DEST, name)
+            if os.path.exists(out) and not a.force:
+                n_skip += 1
+                continue
+            with z.open(info) as src, open(out, "wb") as dst:
+                shutil.copyfileobj(src, dst)
+            n_new += 1
+    print("[fetch_cars] %d files written, %d already present -> %s" % (n_new, n_skip, DEST))
+    glb = [f for f in os.listdir(DEST) if f.endswith(".glb")]
+    print("[fetch_cars] %d models available to real_cars.py" % len(glb))
+    if not glb:
+        print("[fetch_cars] WARNING: still no .glb - LA will use procedural cars")
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
