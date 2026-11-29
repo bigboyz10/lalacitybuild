@@ -632,6 +632,39 @@ def _ocean(plan):
     print("  ocean: south water plane out to {:.0f} m".format(far))
 
 
+def _railway(plan):
+    """Coastal freight rail on the south strip between the city and the ocean:
+    ballast bed, wood sleepers, rusty rails and a short freight train. Owner asked
+    for trains/railways. Runs east-west, clear of buildings, roads and traffic."""
+    col = C.col("CITY_LA")
+    half = plan["half"]
+    y = -(half + 15.0)
+    x0, x1 = -half - 20.0, half + 20.0
+    L = x1 - x0
+    cx = (x0 + x1) * 0.5
+    add_box("LA_RailBallast", (L, 4.2, 0.30), loc=(cx, y, BASE_Z + 0.15),
+            mat="la_ground", collection=col)
+    bm = bmesh.new()
+    for i in range(int(L / 0.6) + 1):
+        _bar(bm, x0 + i * 0.6, y, BASE_Z + 0.36, 0.24, 2.6, 0.12)
+    _finish("LA_RailSleepers", bm, "wood", col)
+    for sy in (-0.72, 0.72):
+        add_box("LA_Rail_{:+.0f}".format(sy), (L, 0.08, 0.14),
+                loc=(cx, y + sy, BASE_Z + 0.48), mat="metal_rust", collection=col)
+    rail_top = BASE_Z + 0.55
+    tx = -half * 0.3
+    add_box("LA_Train_Loco", (16.0, 3.0, 3.6), loc=(tx, y, rail_top + 2.3),
+            mat="metal_dark", collection=col)
+    add_box("LA_Train_LocoCab", (5.0, 2.8, 1.4), loc=(tx + 4.5, y, rail_top + 4.8),
+            mat="metal_dark", collection=col)
+    car_mats = ["metal_rust", "car_paint_red", "car_paint_blue", "metal_dark"]
+    for k in range(4):
+        cxk = tx - 18.0 - k * 14.0
+        add_box("LA_Train_Car{}".format(k), (12.5, 3.0, 3.2),
+                loc=(cxk, y, rail_top + 2.1), mat=car_mats[k % 4], collection=col)
+    print("  railway: {:.0f} m coastal freight line + 4 cars".format(L))
+
+
 def build():
     if not C.is_la():
         return 0
@@ -640,6 +673,7 @@ def build():
     plan = plan_city()
     build_backdrop(R, plan)
     _ocean(plan)
+    _railway(plan)
     build_haze(plan)
     _la_fences(R, plan)
     return build_palms(R, plan)
