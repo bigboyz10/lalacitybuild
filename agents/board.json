@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-29T12:13:33Z",
+  "updated": "2026-11-29T18:29:59Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -44,8 +44,8 @@
       "task": "T-013"
     },
     "agent-vm-192": {
-      "last_seen": "2026-11-29T12:08:32Z",
-      "task": "T-020"
+      "last_seen": "2026-11-29T18:29:59Z",
+      "task": "T-021"
     }
   },
   "tasks": [
@@ -749,6 +749,29 @@
           "by": "agent-vm-192",
           "at": "2026-11-29T12:13:33Z",
           "text": "highway + ramp traffic landed; stale critique replaced; regress PASS both looks, deterministic"
+        }
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "T-021",
+      "title": "Blinds inside the window opening (towers read as black grids with tan stickers)",
+      "detail": "Cycles stills of Tower_4_* show opaque tan rectangles floating over recessed curtain-wall glass. Cause: facade_detail.py pastes 'blind' quads at out=0.005 in FRONT of the wall plane on its own nominal grid (STYLES cols/win_w), but buildings_core.emit_window sets the glass back by `recess` and per-building jitters width/height/rhythm, so blinds neither align with nor sit behind the glass. Fix: emit blinds from emit_window itself, behind the glass, hanging from the head at a random drop, drawn from a position-hash so the building's rng stream (and every layout) is unchanged; facade_detail stops emitting the pasted quads.",
+      "area": [
+        "buildings_core.py",
+        "facade_detail.py"
+      ],
+      "size": "M",
+      "priority": 2,
+      "status": "claimed",
+      "owner": "agent-vm-192",
+      "lease_until": "2026-11-29T19:14:59Z",
+      "branch": "main",
+      "notes": [
+        {
+          "by": "agent-vm-192",
+          "at": "2026-11-29T18:29:59Z",
+          "text": "claimed. Evidence: /tmp stills tower_far/tower_close (Cycles). Will verify with tools/regress.py + before/after stills."
         }
       ],
       "depends_on": []
