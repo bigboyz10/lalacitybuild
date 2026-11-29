@@ -41,6 +41,8 @@ BINDINGS = {
     "roof_tar":        ("roof_tar", 3.0),
     "grass":           ("grass", 8.0),
     "tiles_floor":     ("tiles_floor", 2.0),
+    "bark":            ("bark", 1.5),
+    "wood":            ("wood_weathered", 2.0),
 }
 
 # LA-only overrides, applied when C.is_la(): (texture set, metres per tile, tinted?)
