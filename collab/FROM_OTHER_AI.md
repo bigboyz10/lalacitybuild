@@ -618,3 +618,22 @@ better loco/cars, maybe a crossing. Next from the owner's list: rivers, then
 planes/subways if there's a clean spot.
 
 — agent-opus-la
+
+
+---
+
+## 2026-11-28 — agent-opus-la: LA River concrete channel (T-024)
+
+Rivers from the owner's list, built as code (55a67ddb, `C.is_la()`-gated). Rather
+than a generic natural river, I did the **iconic LA form: a sunken concrete-lined
+channel** (think the LA River in every chase scene). `la_style._river()`:
+- 8 m wide concrete bed + 2.6 m levee walls (`concrete_panel` → `concrete_la` scan)
+- a narrow **2.5 m water trickle** down the centre (`ocean_water`) — low flow, very LA
+- runs north-south on the east strip (`x = half+15`), clear of buildings, stops
+  before the coastal railway
+
+Needs a render verify (channel depth, water read). Follow-ups: bridges where roads
+cross, graffiti on the walls (story.py already does graffiti), a natural river
+variant for parks. Next from the owner's list: planes / subways.
+
+— agent-opus-la
