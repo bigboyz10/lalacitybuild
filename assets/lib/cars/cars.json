@@ -1,403 +1,427 @@
 {
  "ferrari_458.glb": {
   "front": "+y",
-  "length": 4.53
+  "length": 4.53,
+  "weight": 0.0
  },
  "car_concept.glb": {
-  "length": 4.36
+  "length": 4.36,
+  "weight": 0.0
  },
  "bmw_m2.glb": {
-  "length": 4.58
+  "length": 4.58,
+  "weight": 0.6471
  },
  "bmw_m3.glb": {
-  "length": 4.8
+  "length": 4.8,
+  "weight": 0.6471
  },
  "bmw_m4.glb": {
-  "length": 4.79
+  "length": 4.79,
+  "weight": 0.6471
  },
  "ferrari_cilindri.glb": {
-  "length": 4.9
+  "length": 4.9,
+  "weight": 0.0577
  },
  "ferrari_f40.glb": {
-  "length": 4.36
+  "length": 4.36,
+  "weight": 0.0577
  },
  "ferrari_f430.glb": {
-  "length": 4.51
+  "length": 4.51,
+  "weight": 0.0577
  },
  "ferrari_f488.glb": {
-  "length": 4.57
+  "length": 4.57,
+  "weight": 0.0577
  },
  "ferrari_f812.glb": {
-  "length": 4.66
+  "length": 4.66,
+  "weight": 0.0577
  },
  "ferrari_roma-2020.glb": {
-  "length": 4.66
+  "length": 4.66,
+  "weight": 0.0577
  },
  "ferrari_sf90.glb": {
-  "length": 4.71
+  "length": 4.71,
+  "weight": 0.0577
  },
  "lamborghini_aventador.glb": {
-  "length": 4.84
+  "length": 4.84,
+  "weight": 0.0577
  },
  "lamborghini_estoque-2008.glb": {
-  "length": 4.9
+  "length": 4.9,
+  "weight": 0.0577
  },
  "lamborghini_huracan.glb": {
-  "length": 4.52
+  "length": 4.52,
+  "weight": 0.0577
  },
  "lamborghini_lanzador-2023.glb": {
-  "length": 4.95
+  "length": 4.95,
+  "weight": 0.0577
  },
  "lamborghini_revuelto.glb": {
-  "length": 4.95
+  "length": 4.95,
+  "weight": 0.0577
  },
  "lamborghini_temerario.glb": {
-  "length": 4.7
+  "length": 4.7,
+  "weight": 0.0577
  },
  "lamborghini_urus-2019.glb": {
-  "length": 5.11
+  "length": 5.11,
+  "weight": 0.0577
  },
  "mclaren_570s-2016.glb": {
-  "length": 4.53
+  "length": 4.53,
+  "weight": 0.0577
  },
  "mclaren_artura-2023.glb": {
-  "length": 4.54
+  "length": 4.54,
+  "weight": 0.0577
  },
  "mclaren_elva-2021.glb": {
-  "length": 4.61
+  "length": 4.61,
+  "weight": 0.0577
  },
  "mclaren_f1lm.glb": {
-  "length": 4.29
+  "length": 4.29,
+  "weight": 0.0577
  },
  "mclaren_gt-2020.glb": {
-  "length": 4.68
+  "length": 4.68,
+  "weight": 0.0577
  },
  "audi-a4.glb": {
-  "weight": 1.6,
+  "weight": 0.6471,
   "length": 4.76
  },
  "audi-a5.glb": {
-  "weight": 1.6,
+  "weight": 0.6471,
   "length": 4.69
  },
  "audi-a6.glb": {
-  "weight": 1.6,
+  "weight": 0.6471,
   "length": 4.94
  },
  "audi-e-tron.glb": {
-  "weight": 1.6,
+  "weight": 0.6471,
   "length": 4.9
  },
  "audi-q7.glb": {
-  "weight": 1.6,
+  "weight": 0.963,
   "length": 5.06
  },
  "audi-q8.glb": {
-  "weight": 1.6,
+  "weight": 0.963,
   "length": 4.99
  },
  "audi-r8.glb": {
-  "weight": 1.0,
+  "weight": 0.0577,
   "length": 4.43
  },
  "audi-tt.glb": {
-  "weight": 1.6,
+  "weight": 0.6471,
   "length": 4.18
  },
  "bugatti-bolide.glb": {
-  "weight": 1.0,
+  "weight": 0.0577,
   "length": 4.71
  },
  "bugatti-chiron.glb": {
-  "weight": 1.0,
+  "weight": 0.0577,
   "length": 4.54
  },
  "bugatti-tourbillon.glb": {
-  "weight": 1.0,
+  "weight": 0.0577,
   "length": 4.8
  },
  "cadillac-escalade.glb": {
-  "weight": 1.6,
+  "weight": 0.963,
   "length": 5.38
  },
  "chevrolet-blazer.glb": {
-  "weight": 1.6,
+  "weight": 0.963,
   "length": 4.86
  },
  "chevrolet-camaro.glb": {
-  "weight": 1.6,
+  "weight": 0.5385,
   "length": 4.78
  },
  "chevrolet-corvette-c8.glb": {
-  "weight": 1.0,
+  "weight": 0.5385,
   "length": 4.63
  },
  "chevrolet-equinox.glb": {
-  "weight": 1.6,
+  "weight": 0.963,
   "length": 4.65
  },
  "chevrolet-express.glb": {
-  "weight": 1.6,
+  "weight": 1.2,
   "length": 5.7
  },
  "chevrolet-silverado.glb": {
-  "weight": 1.6,
+  "weight": 1.2,
   "length": 5.89
  },
  "chevrolet-suburban.glb": {
-  "weight": 1.6,
+  "weight": 0.963,
   "length": 5.69
  },
  "chevrolet-trailblazer.glb": {
-  "weight": 1.6,
+  "weight": 0.963,
   "length": 4.45
  },
  "dodge-challenger-srt.glb": {
-  "weight": 1.6,
+  "weight": 0.5385,
   "length": 5.02
  },
  "dodge-charger-police.glb": {
-  "weight": 1.6,
+  "weight": 0.5,
   "length": 5.09
  },
  "dodge-charger.glb": {
-  "weight": 1.6,
+  "weight": 0.5385,
   "length": 5.09
  },
  "dodge-durango.glb": {
-  "weight": 1.6,
+  "weight": 0.963,
   "length": 5.1
  },
  "dodge-ram.glb": {
-  "weight": 1.6,
+  "weight": 1.2,
   "length": 5.8
  },
  "dodge-viper.glb": {
-  "weight": 1.0,
+  "weight": 0.0577,
   "length": 4.46
  },
  "ford-bronco.glb": {
-  "weight": 1.6,
+  "weight": 0.963,
   "length": 4.39
  },
  "ford-edge.glb": {
-  "weight": 1.6,
+  "weight": 0.963,
   "length": 4.78
  },
  "ford-focus.glb": {
-  "weight": 1.6,
+  "weight": 3.8182,
   "length": 4.38
  },
  "ford-fusion.glb": {
-  "weight": 1.6,
+  "weight": 3.8182,
   "length": 4.87
  },
  "ford-mustang.glb": {
-  "weight": 1.6,
+  "weight": 0.5385,
   "length": 4.79
  },
  "ford-ranger.glb": {
-  "weight": 1.6,
+  "weight": 1.2,
   "length": 5.36
  },
  "generico-caminhao.glb": {
-  "weight": 1.6,
+  "weight": 1.2,
   "length": 7.5
  },
  "honda-civic.glb": {
-  "weight": 1.6,
+  "weight": 3.8182,
   "length": 4.55
  },
  "honda-cr-v.glb": {
-  "weight": 1.6,
+  "weight": 0.963,
   "length": 4.6
  },
  "honda-fit.glb": {
-  "weight": 1.6,
+  "weight": 3.8182,
   "length": 4.06
  },
  "honda-nsx.glb": {
-  "weight": 1.0,
+  "weight": 0.5385,
   "length": 4.47
  },
  "hyundai-santa-fe.glb": {
-  "weight": 1.6,
+  "weight": 0.963,
   "length": 4.77
  },
  "hyundai-tucson.glb": {
-  "weight": 1.6,
+  "weight": 0.963,
   "length": 4.5
  },
  "jeep-cherokee.glb": {
-  "weight": 1.6,
+  "weight": 0.963,
   "length": 4.62
  },
  "jeep-compass.glb": {
-  "weight": 1.6,
+  "weight": 0.963,
   "length": 4.4
  },
  "jeep-grand-cherokee.glb": {
-  "weight": 1.6,
+  "weight": 0.963,
   "length": 4.88
  },
  "jeep-renegade.glb": {
-  "weight": 1.6,
+  "weight": 0.963,
   "length": 4.24
  },
  "jeep-wrangler.glb": {
-  "weight": 1.6,
+  "weight": 0.963,
   "length": 4.33
  },
  "kia-soul.glb": {
-  "weight": 1.6,
+  "weight": 3.8182,
   "length": 4.14
  },
  "kia-sportage.glb": {
-  "weight": 1.6,
+  "weight": 0.963,
   "length": 4.5
  },
  "land-rover-defender-90.glb": {
-  "weight": 1.6,
+  "weight": 0.963,
   "length": 4.32
  },
  "land-rover-range-rover-sport.glb": {
-  "weight": 1.6,
+  "weight": 0.6471,
   "length": 4.88
  },
  "land-rover-range-rover-velar.glb": {
-  "weight": 1.6,
+  "weight": 0.6471,
   "length": 4.8
  },
  "land-rover-range-rover.glb": {
-  "weight": 1.6,
+  "weight": 0.6471,
   "length": 5.0
  },
  "lexus-es.glb": {
-  "weight": 1.6,
+  "weight": 0.6471,
   "length": 4.98
  },
  "mercedes-benz-c180.glb": {
-  "weight": 1.6,
+  "weight": 0.6471,
   "length": 4.69
  },
  "mercedes-benz-cls.glb": {
-  "weight": 1.6,
+  "weight": 0.6471,
   "length": 4.99
  },
  "mercedes-benz-mersedes-gls.glb": {
-  "weight": 1.6,
+  "weight": 0.963,
   "length": 5.21
  },
  "mercedes-benz-sprinter.glb": {
-  "weight": 1.6,
+  "weight": 1.2,
   "length": 5.93
  },
  "nissan-frontier.glb": {
-  "weight": 1.6,
+  "weight": 1.2,
   "length": 5.4
  },
  "nissan-gt-r.glb": {
-  "weight": 1.0,
+  "weight": 0.5385,
   "length": 4.71
  },
  "nissan-sentra.glb": {
-  "weight": 1.6,
+  "weight": 3.8182,
   "length": 4.64
  },
  "nissan-versa.glb": {
-  "weight": 1.6,
+  "weight": 3.8182,
   "length": 4.5
  },
  "porsche-718.glb": {
-  "weight": 1.0,
+  "weight": 0.5385,
   "length": 4.38
  },
  "porsche-911-gt3.glb": {
-  "weight": 1.0,
+  "weight": 0.0577,
   "length": 4.57
  },
  "porsche-911.glb": {
-  "weight": 1.0,
+  "weight": 0.5385,
   "length": 4.52
  },
  "porsche-cayenne.glb": {
-  "weight": 1.6,
+  "weight": 0.963,
   "length": 4.93
  },
  "porsche-panamera.glb": {
-  "weight": 1.6,
+  "weight": 0.6471,
   "length": 5.05
  },
  "porsche-taycan.glb": {
-  "weight": 1.6,
+  "weight": 0.6471,
   "length": 4.96
  },
  "subaru-forester.glb": {
-  "weight": 1.6,
+  "weight": 0.963,
   "length": 4.63
  },
  "subaru-impreza.glb": {
-  "weight": 1.6,
+  "weight": 0.5385,
   "length": 4.48
  },
  "subaru-outback.glb": {
-  "weight": 1.6,
+  "weight": 0.963,
   "length": 4.86
  },
  "tesla-cybertruck.glb": {
-  "weight": 1.6,
+  "weight": 1.2,
   "length": 5.68
  },
  "toyota-86.glb": {
-  "weight": 1.6,
+  "weight": 0.5385,
   "length": 4.27
  },
  "toyota-camry.glb": {
-  "weight": 1.6,
+  "weight": 3.8182,
   "length": 4.88
  },
  "toyota-corolla-cross.glb": {
-  "weight": 1.6,
+  "weight": 0.963,
   "length": 4.46
  },
  "toyota-corolla.glb": {
-  "weight": 1.6,
+  "weight": 3.8182,
   "length": 4.63
  },
  "toyota-hilux.glb": {
-  "weight": 1.6,
+  "weight": 1.2,
   "length": 5.33
  },
  "toyota-prius.glb": {
-  "weight": 1.6,
+  "weight": 3.8182,
   "length": 4.6
  },
  "toyota-supra-mk4.glb": {
-  "weight": 1.0,
+  "weight": 0.5385,
   "length": 4.51
  },
  "toyota-yaris.glb": {
-  "weight": 1.6,
+  "weight": 3.8182,
   "length": 3.95
  },
  "van-entrega.glb": {
-  "weight": 1.6,
+  "weight": 1.2,
   "length": 5.5
  },
  "volkswagen-tiguan.glb": {
-  "weight": 1.6,
+  "weight": 0.963,
   "length": 4.51
  },
  "volvo-v60.glb": {
-  "weight": 1.6,
+  "weight": 0.6471,
   "length": 4.76
  },
  "volvo-xc60.glb": {
-  "weight": 1.6,
+  "weight": 0.963,
   "length": 4.69
  },
  "vw-kombi.glb": {
-  "weight": 1.6,
+  "weight": 0.5385,
   "length": 4.5
  }
 }
