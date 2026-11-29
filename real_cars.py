@@ -246,6 +246,7 @@ def _decimate(me, tri_budget, name):
     bpy.context.scene.collection.objects.link(ob)
     mod = ob.modifiers.new("lod", 'DECIMATE')
     mod.ratio = max(tri_budget / float(n), 0.01)
+    bpy.context.view_layer.update()
     dg = bpy.context.evaluated_depsgraph_get()
     out = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
     bpy.data.objects.remove(ob, do_unlink=True)
@@ -262,12 +263,28 @@ def prototype_meshes(entry, tier=0):
     if base is None:
         base = _build_base(entry)
         _BASE[name] = base
-    if tier <= 0:
-        return [_decimate(base, LOD_TIERS[0][1], "VehProto_real_" + name)] if _tris(base) > LOD_TIERS[0][1] else [base]
+    tier = max(0, min(tier, len(LOD_TIERS) - 1))
     key = (name, tier)
     me = _LOD_CACHE.get(key)
     if me is None:
-        budget = LOD_TIERS[min(tier, len(LOD_TIERS) - 1)][1]
-        me = _decimate(base, budget, "VehProto_real_{}_lod{}".format(name, tier))
+        me = _decimate(base, LOD_TIERS[tier][1],
+                       "VehProto_real_{}_lod{}".format(name, tier))
         _LOD_CACHE[key] = me
     return [me]
+
+
+def embed_credits():
+    """Put CREDITS.md inside the .blend as a text datablock.  CC BY 4.0 requires
+    attribution to travel with the redistributed models, and what people download
+    from the release is the .blend, not the repo."""
+    p = os.path.join(CAR_DIR, "CREDITS.md")
+    if not os.path.isfile(p):
+        return False
+    try:
+        txt = bpy.data.texts.get("CREDITS_cars.md") or bpy.data.texts.new("CREDITS_cars.md")
+        txt.clear()
+        txt.write(open(p, encoding="utf-8").read())
+        return True
+    except Exception as e:
+        print("[real_cars] could not embed credits:", e)
+        return False

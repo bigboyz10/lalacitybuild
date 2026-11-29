@@ -130,6 +130,13 @@ def run():
         except Exception as exc:
             print("  !! render/export failed: {}".format(exc))
 
+    # CC BY attribution has to travel inside the .blend, not just the repo (T-019)
+    try:
+        import real_cars
+        real_cars.embed_credits()
+    except Exception:
+        pass
+
     if C.CONFIG.get("save_blend", True):
         try:
             C.save_blend()

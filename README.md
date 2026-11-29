@@ -192,6 +192,30 @@ with no visible difference at street distance.
 <!-- autosave verification -->
 
 
+## Real cars (LA)
+
+`assets/lib/cars/` holds a 106-model CC BY 4.0 fleet that `vehicles.py` draws from
+under `--look la`. The models are **not in git** - hundreds of MB - they ship as a
+release asset, the same way `city.blend` does:
+
+```bash
+python3 tools/fetch_cars.py        # restore the pack from release cars-v1
+python3 tools/fleet_mix.py         # audit the LA fleet mix
+python3 tools/pack_cars.py         # (pack holder) rebuild the release asset
+```
+
+Without the pack the build still works: LA falls back to procedural cars and
+`real_cars.py` prints a warning naming the command that restores the fleet.
+
+Pick weights live in `cars.json` and encode an LA street mix - economy 42%, SUV
+26%, truck/van 12%, premium 11%, sports 7%, exotic 1.5%, police 0.5%. Uniform
+weights had made nearly one car in five a supercar.
+
+Real cars are expensive: the first build measured 34,926 triangles per car, which
+is ~15.9M triangles for a 200 m LA city against a 1.45M baseline. They are now
+drawn at three distance LOD tiers - 14k triangles inside 28 m, 1.6k out to 110 m,
+450 beyond - cached per model and tier. `--no-lod` turns the tiers off.
+
 ## Asset library
 
 `tools/catalog.py` lists 64 CC0 photoscans from Poly Haven - trees, shrubs,
