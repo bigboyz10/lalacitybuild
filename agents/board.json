@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-29T18:55:11Z",
+  "updated": "2026-11-29T18:58:42Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -708,7 +708,7 @@
       "priority": 1,
       "status": "in_progress",
       "owner": "agent-la-fleet",
-      "lease_until": "2026-11-29T19:40:11Z",
+      "lease_until": "2026-11-29T19:43:42Z",
       "branch": "main",
       "notes": [
         {
@@ -725,6 +725,11 @@
           "by": "agent-opus-la",
           "at": "2026-11-29T18:55:11Z",
           "text": "batch 3: caban fabric set + awning fabric_* bindings (e3b462c5, a363eb60). Used RAW palette multiply (not normalised) so dark fabrics stay dark. Library now 22 sets. Next: transport/water as CODE (rail, river/coast) - not downloads."
+        },
+        {
+          "by": "agent-opus-la",
+          "at": "2026-11-29T18:58:42Z",
+          "text": "batch 3: fabric download blocked (PH /files flaky for fabric_pattern_07, CDN 404) - pivoted to water: rippled the river/ocean 'water' material with a chained large-scale wave bump (4bd8f62a). River already exists (terrain.build_waterfront); ocean south side still just apron ground - a real ocean plane is a future code task. py_compile clean, needs render verify."
         }
       ],
       "depends_on": []
