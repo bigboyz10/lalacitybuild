@@ -62,6 +62,7 @@ MODELS = {
     "chainlink_fence":  dict(slug="modular_chainlink_fence", height=2.00, tris=1500, tags=["street"]),
     "electricity_pole": dict(slug="modular_electricity_poles", height=8.00, tris=2000, tags=["street"]),
     "flood_light":      dict(slug="flood_lights",          height=1.60, tris=1800,  tags=["street"]),
+    "street_lamp":      dict(slug="street_lamp_01",        height=4.50, tris=2000,  tags=["street"]),
     "wet_sign":         dict(slug="WetFloorSign_01",       height=0.62, tris=700,   tags=["street"]),
     "aircon":           dict(slug="exterior_aircon_unit",  height=0.70, tris=1500,  tags=["roof"]),
 
