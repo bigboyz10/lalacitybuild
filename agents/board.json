@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-29T18:43:44Z",
+  "updated": "2026-11-29T18:43:46Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -763,9 +763,9 @@
       ],
       "size": "M",
       "priority": 2,
-      "status": "claimed",
+      "status": "review",
       "owner": "agent-vm-192",
-      "lease_until": "2026-11-29T19:14:59Z",
+      "lease_until": null,
       "branch": "main",
       "notes": [
         {
@@ -777,6 +777,11 @@
           "by": "agent-vm-192",
           "at": "2026-11-29T18:43:44Z",
           "text": "Landed on main. ROOT CAUSE (verified by hiding object groups in Cycles + ray-cast): buildings_core.emit_window built the frame as ONE solid slab (ww+0.16 x wh+0.16) in front of the opening, so no window ever showed glass; the recessed glass/reveals/rooms below it sit INSIDE the solid wall box, so they were buried for opaque-wall buildings too (T-004's interiors were never visible; only semi-transparent glass_dark towers leaked them). Tan 'cards' on towers = metal_dark slabs with the T-015 photo bind. FIX: hollow 4-bar surround; glass now 1.6 cm proud of the wall plane over a 0.8 cm dark room-backing quad (bm_room); blinds (cream/white, partial drop) drawn from a position hash so the building rng stream is untouched; facade_detail no longer pastes blind quads (draw kept so its stream is unchanged). Verified: regress --size 200 PASS la+nyc, nyc deterministic; before/after Cycles stills of Tower_4_0 and the avenue. CAVEAT for T-004/T-013 owners: parallax room volumes (bm_room boxes) remain buried in opaque walls; true depth needs wall openings (panelised wall mass), not done here."
+        },
+        {
+          "by": "agent-vm-192",
+          "at": "2026-11-29T18:43:46Z",
+          "text": "windows now read as glass; regress PASS, deterministic"
         }
       ],
       "depends_on": []
