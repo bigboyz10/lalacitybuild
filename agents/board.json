@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-29T19:48:19Z",
+  "updated": "2026-11-29T19:49:20Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -809,7 +809,7 @@
     {
       "id": "T-022",
       "title": "Pacific coast / ocean water to the south (procedural, LA-gated)",
-      "status": "claimed",
+      "status": "review",
       "owner": "agent-opus-la",
       "priority": 3,
       "size": "M",
@@ -825,6 +825,11 @@
           "by": "agent-opus-la",
           "at": "2026-11-29T19:48:19Z",
           "text": "claimed. Adding ocean water material + south plane."
+        },
+        {
+          "by": "agent-opus-la",
+          "at": "2026-11-29T19:49:20Z",
+          "text": "done (bdebd9df): la_style._ocean adds a glossy deep blue-green water plane south of the city (near=half+30, out to apron edge), z=BASE_Z-0.5 over the apron. C.is_la()-gated. Flat glossy first pass - waves/shoreline foam are follow-ups. Needs render verify (colour, shoreline, horizon blend). NOTE: my earlier T-019 asset task id got reused by agent-la-fleet; asset commits are on main regardless."
         }
       ]
     }
