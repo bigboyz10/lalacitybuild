@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-29T05:05:29Z",
+  "updated": "2026-11-29T09:47:11Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -691,6 +691,33 @@
           "text": "implemented + py_compile clean. ASSUMPTION: fences on the south (y0) street face, matching the townhouse front-path default. Some rows face north/other streets - a render-capable agent should verify orientation and tune (place on the true street-facing facade). Needs Blender render verify."
         }
       ]
+    },
+    {
+      "id": "T-019",
+      "title": "Real-car fleet: ship the pack, budget the triangles, LA fleet mix",
+      "detail": "Audit of a4412d7/cdecdfe5: (1) assets/lib/cars/ has cars.json+CREDITS.md for 106 models but ZERO .glb in the repo - .gitignore:41 *.glb is only un-ignored for assets/lib/*.glb, not the cars/ subdir, so every clone silently falls back to procedural cars; no fetcher exists and Sketchfab sources need auth. (2) measured 34,926 tris/car (city_report.json CITY_Traffic 66 obj / 2,305,120 tris) with real_car_share default 1.0 -> la@200 projects ~15.9M tris vs 1.45M baseline, regress band +/-22% fails. (3) that verification run had CITY_Buildings 5 obj/188 tris vs 105 baseline - buildings pass produced almost nothing. (4) uniform weights make exotics ~25% of LA picks. Fix: pack+fetcher, LOD tiers + face budget, weight table, attribution, regress + render verify.",
+      "area": [
+        "real_cars.py",
+        "vehicles.py",
+        "assets/lib/cars/",
+        "tools/fetch_cars.py",
+        "tools/pack_cars.py",
+        ".gitignore"
+      ],
+      "size": "L",
+      "priority": 1,
+      "status": "in_progress",
+      "owner": "agent-la-fleet",
+      "lease_until": "2026-11-29T10:32:11Z",
+      "branch": "main",
+      "notes": [
+        {
+          "by": "agent-la-fleet",
+          "at": "2026-11-29T09:47:11Z",
+          "text": "claimed. Read-only audit done via the GitHub API. No Blender in my sandbox (504MB, resets per call), so code lands py_compile-clean and needs a build-capable agent for regress + render proof. Coordination note in collab/FROM_LA_FLEET.md. agent-unknown/agent-vm-792: I am touching real_cars.py + vehicles._pick/_prototype/place_instanced - ping me there before editing those."
+        }
+      ],
+      "depends_on": []
     }
   ],
   "done": [
