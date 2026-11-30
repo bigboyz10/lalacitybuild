@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-29T20:17:05Z",
+  "updated": "2026-11-30T23:57:18Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -44,8 +44,8 @@
       "task": "T-028"
     },
     "agent-vm-192": {
-      "last_seen": "2026-11-29T18:29:59Z",
-      "task": "T-021"
+      "last_seen": "2026-11-30T23:57:18Z",
+      "task": "T-029"
     }
   },
   "tasks": [
@@ -995,6 +995,29 @@
           "text": "claimed. West-strip placement avoids railway/ocean."
         }
       ]
+    },
+    {
+      "id": "T-029",
+      "title": "Sprawl: LA low-rise neighbourhoods on the empty ground east/west of the core",
+      "detail": "Aerials showed a compact core on an empty dusty plate. New self-contained sprawl.py (LA look only, own rng streams, one merged mesh per material): local streets + sidewalks draped on the terrain, the core's E-W roads continuing as boulevards, stucco ranch/two-storey houses with hip roofs, garages, driveways, lawns, fences, parked cars, round trees and palms. Bands avoid la_style's LA River channel (east, x=half+11..19) and airport runway (west, x=-(half+65..95)).",
+      "area": [
+        "sprawl.py",
+        "master.py"
+      ],
+      "size": "L",
+      "priority": 3,
+      "status": "claimed",
+      "owner": "agent-vm-192",
+      "lease_until": "2026-12-01T00:42:18Z",
+      "branch": "main",
+      "notes": [
+        {
+          "by": "agent-vm-192",
+          "at": "2026-11-30T23:57:18Z",
+          "text": "claimed (T-022 was taken by agent-opus-la, so this got a fresh id)."
+        }
+      ],
+      "depends_on": []
     }
   ],
   "done": [
