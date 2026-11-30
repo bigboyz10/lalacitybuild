@@ -1,6 +1,6 @@
 {
- "objects": 2274,
- "triangles": 3428952,
+ "objects": 2309,
+ "triangles": 2619036,
  "collections": {
   "CITY": {
    "objects": 0,
@@ -44,19 +44,19 @@
   },
   "CITY_Lib_src": {
    "objects": 32,
-   "triangles": 61798
+   "triangles": 92180
   },
   "CITY_Library": {
    "objects": 638,
-   "triangles": 693500
+   "triangles": 703985
   },
   "CITY_Lighting": {
    "objects": 3,
    "triangles": 56
   },
   "CITY_LOD_src": {
-   "objects": 22,
-   "triangles": 19356
+   "objects": 23,
+   "triangles": 30069
   },
   "CITY_People": {
    "objects": 48,
@@ -95,8 +95,8 @@
    "triangles": 44763
   },
   "CITY_Traffic": {
-   "objects": 66,
-   "triangles": 1659514
+   "objects": 100,
+   "triangles": 1043763
   },
   "CITY_Trees": {
    "objects": 316,
@@ -116,7 +116,7 @@
   },
   "CITY_Vehicles": {
    "objects": 18,
-   "triangles": 410023
+   "triangles": 164278
   }
  },
  "config": {

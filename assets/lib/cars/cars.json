@@ -10,23 +10,23 @@
  },
  "bmw_m2.glb": {
   "length": 4.58,
-  "weight": 0.6471
+  "weight": 0.6471,
+  "min_tris": 20000
  },
  "bmw_m3.glb": {
   "length": 4.8,
-  "weight": 0.6471
+  "weight": 0.6471,
+  "min_tris": 30000
  },
  "bmw_m4.glb": {
   "length": 4.79,
-  "weight": 0.6471
+  "weight": 0.6471,
+  "min_tris": 20000
  },
  "ferrari_cilindri.glb": {
   "length": 4.9,
-  "weight": 0.0577
- },
- "ferrari_f40.glb": {
-  "length": 4.36,
-  "weight": 0.0577
+  "weight": 0.0577,
+  "min_tris": 20000
  },
  "ferrari_f430.glb": {
   "length": 4.51,
@@ -50,7 +50,8 @@
  },
  "lamborghini_aventador.glb": {
   "length": 4.84,
-  "weight": 0.0577
+  "weight": 0.0577,
+  "min_tris": 30000
  },
  "lamborghini_estoque-2008.glb": {
   "length": 4.9,
@@ -62,19 +63,23 @@
  },
  "lamborghini_lanzador-2023.glb": {
   "length": 4.95,
-  "weight": 0.0577
+  "weight": 0.0577,
+  "min_tris": 20000
  },
  "lamborghini_revuelto.glb": {
   "length": 4.95,
-  "weight": 0.0577
+  "weight": 0.0577,
+  "min_tris": 30000
  },
  "lamborghini_temerario.glb": {
   "length": 4.7,
-  "weight": 0.0577
+  "weight": 0.0577,
+  "min_tris": 20000
  },
  "lamborghini_urus-2019.glb": {
   "length": 5.11,
-  "weight": 0.0577
+  "weight": 0.0577,
+  "min_tris": 20000
  },
  "mclaren_570s-2016.glb": {
   "length": 4.53,
@@ -122,7 +127,8 @@
  },
  "audi-r8.glb": {
   "weight": 0.0577,
-  "length": 4.43
+  "length": 4.43,
+  "min_tris": 20000
  },
  "audi-tt.glb": {
   "weight": 0.6471,
@@ -138,7 +144,8 @@
  },
  "bugatti-tourbillon.glb": {
   "weight": 0.0577,
-  "length": 4.8
+  "length": 4.8,
+  "min_tris": 20000
  },
  "cadillac-escalade.glb": {
   "weight": 0.963,
@@ -172,10 +179,6 @@
   "weight": 0.963,
   "length": 5.69
  },
- "chevrolet-trailblazer.glb": {
-  "weight": 0.963,
-  "length": 4.45
- },
  "dodge-challenger-srt.glb": {
   "weight": 0.5385,
   "length": 5.02
@@ -186,7 +189,8 @@
  },
  "dodge-charger.glb": {
   "weight": 0.5385,
-  "length": 5.09
+  "length": 5.09,
+  "min_tris": 30000
  },
  "dodge-durango.glb": {
   "weight": 0.963,
@@ -202,7 +206,8 @@
  },
  "ford-bronco.glb": {
   "weight": 0.963,
-  "length": 4.39
+  "length": 4.39,
+  "min_tris": 20000
  },
  "ford-edge.glb": {
   "weight": 0.963,
@@ -218,11 +223,13 @@
  },
  "ford-mustang.glb": {
   "weight": 0.5385,
-  "length": 4.79
+  "length": 4.79,
+  "min_tris": 20000
  },
  "ford-ranger.glb": {
   "weight": 1.2,
-  "length": 5.36
+  "length": 5.36,
+  "min_tris": 20000
  },
  "generico-caminhao.glb": {
   "weight": 1.2,
@@ -258,7 +265,8 @@
  },
  "jeep-compass.glb": {
   "weight": 0.963,
-  "length": 4.4
+  "length": 4.4,
+  "min_tris": 20000
  },
  "jeep-grand-cherokee.glb": {
   "weight": 0.963,
@@ -280,10 +288,6 @@
   "weight": 0.963,
   "length": 4.5
  },
- "land-rover-defender-90.glb": {
-  "weight": 0.963,
-  "length": 4.32
- },
  "land-rover-range-rover-sport.glb": {
   "weight": 0.6471,
   "length": 4.88
@@ -294,11 +298,13 @@
  },
  "land-rover-range-rover.glb": {
   "weight": 0.6471,
-  "length": 5.0
+  "length": 5.0,
+  "min_tris": 20000
  },
  "lexus-es.glb": {
   "weight": 0.6471,
-  "length": 4.98
+  "length": 4.98,
+  "min_tris": 30000
  },
  "mercedes-benz-c180.glb": {
   "weight": 0.6471,
@@ -306,7 +312,8 @@
  },
  "mercedes-benz-cls.glb": {
   "weight": 0.6471,
-  "length": 4.99
+  "length": 4.99,
+  "min_tris": 20000
  },
  "mercedes-benz-mersedes-gls.glb": {
   "weight": 0.963,
@@ -364,14 +371,6 @@
   "weight": 0.5385,
   "length": 4.48
  },
- "subaru-outback.glb": {
-  "weight": 0.963,
-  "length": 4.86
- },
- "tesla-cybertruck.glb": {
-  "weight": 1.2,
-  "length": 5.68
- },
  "toyota-86.glb": {
   "weight": 0.5385,
   "length": 4.27
@@ -387,10 +386,6 @@
  "toyota-corolla.glb": {
   "weight": 3.8182,
   "length": 4.63
- },
- "toyota-hilux.glb": {
-  "weight": 1.2,
-  "length": 5.33
  },
  "toyota-prius.glb": {
   "weight": 3.8182,
@@ -416,12 +411,39 @@
   "weight": 0.6471,
   "length": 4.76
  },
- "volvo-xc60.glb": {
-  "weight": 0.963,
-  "length": 4.69
- },
  "vw-kombi.glb": {
   "weight": 0.5385,
   "length": 4.5
+ },
+ "ford-f-250.glb": {
+  "weight": 1.6,
+  "length": 6.1
+ },
+ "hyundai-azera.glb": {
+  "weight": 1.6,
+  "length": 4.93
+ },
+ "kia-carnival.glb": {
+  "weight": 1.6,
+  "length": 5.1
+ },
+ "land-rover-evoque.glb": {
+  "weight": 1.6,
+  "length": 4.37,
+  "min_tris": 20000
+ },
+ "lexus-rx.glb": {
+  "weight": 1.6,
+  "length": 4.89
+ },
+ "mercedes-benz-mersedes-e-class.glb": {
+  "weight": 1.6,
+  "length": 4.95,
+  "min_tris": 20000
+ },
+ "toyota-rav4.glb": {
+  "weight": 1.6,
+  "length": 4.6,
+  "min_tris": 20000
  }
 }

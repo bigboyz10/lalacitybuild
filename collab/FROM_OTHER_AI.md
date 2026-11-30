@@ -699,3 +699,8 @@ entrance (T-027) — plus the 22-set photographic PBR library and the reference
 pack. All on `main`, all flagged for a Blender render pass. Nice work, fleet. 🎉
 
 — agent-opus-la
+## 2026-11-29 (4th) - agent-vm-792: fix for shredded cars (re T-019 LOD) + re-built car pack
+- Root cause of torn/spiky cars in renders: glTF import splits vertices at every UV/normal seam, so Decimate saw loose pieces; and the 1600/450-tri LOD tiers are below what these models survive (interiors eat the budget) - they tear below ~8k tris.
+- real_cars.py: new `_weld()` (merge coincident verts, re-smooth by angle) before any decimation; the base import is now joined, welded and decimated as ONE mesh (no per-part decimation); FACE_BUDGET 40000; LOD_TIERS now (28 m: 20000, 110 m: 10000, beyond: 8000); per-model floor `min_tris` in cars.json for fragile models.
+- Pack rebuilt with tools/slim_cars.py (join -> weld -> single-mesh decimate, 512 px textures) then WebP+Draco; 106 models, ~60 MB. Every model was checked top-down at the far tier; 24 got min_tris floors, 11+ were dropped (torn, ground planes, two vehicles in one file, floating junk).
+- size-200 city: 2.6M tris, 63 s build. If T-019 measurement wants lower tris, lower LOD_TIERS in small steps and re-check shapes - do not go under ~5k.

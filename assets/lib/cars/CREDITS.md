@@ -10,7 +10,6 @@ Real-world lengths used for scaling are in `cars.json`.
 - `bmw_m3.glb` - "BMW M3 G80 2025" (https://skfb.ly/pDFVX) by Drifter Models✨ is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
 - `bmw_m4.glb` - "Bmw m4 competition" (https://skfb.ly/pANyt) by RES1N is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
 - `ferrari_cilindri.glb` - "2025 Ferrari 12Cilindri" (https://skfb.ly/p8NQn) by Ddiaz Design is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
-- `ferrari_f40.glb` - "Ferrari f40" (https://skfb.ly/oRnMV) by Black Snow is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
 - `ferrari_f430.glb` - "2005 Ferrari F430" (https://skfb.ly/prtB6) by Ddiaz Design is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
 - `ferrari_f488.glb` - "2019 Ferrari 488 Pista Spider" (https://skfb.ly/prvMq) by Ddiaz Design is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
 - `ferrari_f812.glb` - "2017 Cavallo 812 Superfast" (https://skfb.ly/pDuES) by Galaxy Car Showroom is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
@@ -51,7 +50,6 @@ Real-world lengths used for scaling are in `cars.json`.
 - `chevrolet-express.glb` - "2003 Chevrolet Express GMC Savana 2500 Cargo Van" by Ddiaz Design (https://sketchfab.com/ddiaz-design), https://sketchfab.com/3d-models/ed2a0b37a01e4e51ba5b82c35d4a9dae, CC Attribution
 - `chevrolet-silverado.glb` - "2024 Chevrolet Silverado EV RST" by Ddiaz Design (https://sketchfab.com/ddiaz-design), https://sketchfab.com/3d-models/73a1f1a86dc54b97b1f658daf070460c, CC Attribution
 - `chevrolet-suburban.glb` - "1989 Chevrolet Suburban" by Randomness (https://sketchfab.com/throwbackthursdaymodels), https://sketchfab.com/3d-models/44bdb8317f0840b3bc858e606f86db6b, CC Attribution
-- `chevrolet-trailblazer.glb` - "2007 Chevrolet Trailblazer Photoscan" by Giz (https://sketchfab.com/Gizmitt), https://sketchfab.com/3d-models/6080cfa40303475da76ab14053bf77cd, CC Attribution
 - `dodge-challenger-srt.glb` - "( FREE ) Dodge Challenger SRT" by SDC PERFORMANCE™️ (https://sketchfab.com/Lambo_SC04), https://sketchfab.com/3d-models/none-38a1fd572beb433fa2d26d8c1070c8fa, CC Attribution
 - `dodge-charger-police.glb` - "Dodge Charger Police NYPD" by David_Holiday (https://sketchfab.com/David_Holiday), https://sketchfab.com/3d-models/none-578e2bfb9c8f415d932527a938e2fc64, CC Attribution
 - `dodge-charger.glb` - "Dominic Toretto's 1970 Dodge Charger R/T FAST X" by Emmanual Robinson, Jr. (https://sketchfab.com/3001105), https://sketchfab.com/3d-models/0e2c80e2928d4b76b49914db5bbb47ca, CC Attribution
@@ -78,7 +76,6 @@ Real-world lengths used for scaling are in `cars.json`.
 - `jeep-wrangler.glb` - "VEHICLE - JEEP WRANGLER" by Thcyrax (https://sketchfab.com/thcyrax), https://sketchfab.com/3d-models/5c090410ea544b72a6d265d1ede55795, CC Attribution
 - `kia-soul.glb` - "Kia Soul 2023" by slowpoly (https://sketchfab.com/slowpoly), https://sketchfab.com/3d-models/a29232f2dcba4424a8d62e5bf1474bc1, CC Attribution
 - `kia-sportage.glb` - "Carro KIA Sportage Xnova360" by xnova360 (https://sketchfab.com/xnova360), https://sketchfab.com/3d-models/212016fe1b8b47fda3d0c30e1a22af2f, CC Attribution
-- `land-rover-defender-90.glb` - "Land Rover Defender 90 Lowpoly" by kekomag (https://sketchfab.com/kekomag), https://sketchfab.com/3d-models/none-88e5f30687ec4d508cebafa876e014d6, CC Attribution
 - `land-rover-range-rover-sport.glb` - "Land Rover Range Rover Sport SVR" by Mona x Supercars (https://sketchfab.com/Car2022), https://sketchfab.com/3d-models/5462d65acb0e4dca8c20da82360261db, CC Attribution
 - `land-rover-range-rover-velar.glb` - "Land Rover Range Rover Velar" by Mona x Supercars (https://sketchfab.com/Car2022), https://sketchfab.com/3d-models/494c03e056674423a8ca2e2af0c01eef, CC Attribution
 - `land-rover-range-rover.glb` - "2006 Land Rover Range Rover Supercharged" by Randomness (https://sketchfab.com/throwbackthursdaymodels), https://sketchfab.com/3d-models/277cf51a9f95473c85580612651990fd, CC Attribution
@@ -99,20 +96,23 @@ Real-world lengths used for scaling are in `cars.json`.
 - `porsche-taycan.glb` - "Porsche Taycan Turbo S (Project Cars 3)" by VuckyZ (https://sketchfab.com/VuckyZ123), https://sketchfab.com/3d-models/05d7951204e84686ba12625c66d7a8b7, CC Attribution
 - `subaru-forester.glb` - "Subaru Forester 2009" by Nieve5677 (https://sketchfab.com/niev), https://sketchfab.com/3d-models/925112ae29514dcf89ccf2fc7020338e, CC Attribution
 - `subaru-impreza.glb` - "Subaru Impreza WRX STi 2004 Custom" by MAC ULT ARTS (https://sketchfab.com/MACULTARTS), https://sketchfab.com/3d-models/08296bc950364621b6174a3078bb19e0, CC Attribution
-- `subaru-outback.glb` - "Photoscanned Subaru Legacy Outback" by Spiicy (https://sketchfab.com/spiiiiicy), https://sketchfab.com/3d-models/37eddc596fa14edd8569962468f21dac, CC Attribution
-- `tesla-cybertruck.glb` - "Tesla Cybertruck" by hashikemu (https://sketchfab.com/hashikemu), https://sketchfab.com/3d-models/657e71b3e2ad468196668e9c9df708fb, CC Attribution
 - `toyota-86.glb` - "Fox`s Rocketbunny GT86" by Swiss_Fox (https://sketchfab.com/Swiss_Fox), https://sketchfab.com/3d-models/815691bbc8cd459fb0fafea2d7a02df7, CC Attribution
 - `toyota-camry.glb` - "Toyota Camry 40" by Ford mondeo (https://sketchfab.com/tnikita), https://sketchfab.com/3d-models/560c174d073f4a10bb153ded41ada8c9, CC Attribution
 - `toyota-corolla-cross.glb` - "Toyota Corolla Cross" by Nieve5677 (https://sketchfab.com/niev), https://sketchfab.com/3d-models/cc503d26ea694dce85e7d0f1491b0e30, CC Attribution
 - `toyota-corolla.glb` - "Toyota Corolla (KE80)" by PHAC (https://sketchfab.com/phac), https://sketchfab.com/3d-models/2b30faa611e64177a94a69098d27d1fb, CC Attribution
-- `toyota-hilux.glb` - "Toyota Hilux 2007" by David_Holiday (https://sketchfab.com/David_Holiday), https://sketchfab.com/3d-models/0234ebed01ee4b87affed0e58673247e, CC Attribution
 - `toyota-prius.glb` - "Toyota Prius 2012" by Doz3 (https://sketchfab.com/Doz3), https://sketchfab.com/3d-models/04eaf6b288cc466785365b7d985e3b29, CC Attribution
 - `toyota-supra-mk4.glb` - "Toyota Supra mk4" by Black Snow (https://sketchfab.com/BlackSnow02), https://sketchfab.com/3d-models/none-8bebdee25b774067929bb33e648533ac, CC Attribution
 - `toyota-yaris.glb` - "2020 Toyota GR Yaris" by DisneyCars (https://sketchfab.com/supercarmodels), https://sketchfab.com/3d-models/44cb958908b94aa5aad0d856994f35a3, CC Attribution
 - `van-entrega.glb` - "French delivery van - Low poly model" by Daniel Zhabotinsky (https://sketchfab.com/DanielZhabotinsky), https://sketchfab.com/3d-models/a350a422d200485ea57778dc42139edc, CC Attribution
 - `volkswagen-tiguan.glb` - "Volkswagen Tiguan 2020" by ItsDiyor (https://sketchfab.com/ItsDiyor), https://sketchfab.com/3d-models/fc46a721e21440a2a641750007942a13, CC Attribution
 - `volvo-v60.glb` - "Volvo V60 Polestar (2013)" by Myedsu (https://sketchfab.com/myedsu), https://sketchfab.com/3d-models/504ce39150fe49c7979f702d5f0f8580, CC Attribution
-- `volvo-xc60.glb` - "2023 Volvo XC60 Recharge" by Nazh Design ✔ (https://sketchfab.com/NazhDesign), https://sketchfab.com/3d-models/c35ef02fd38b48adadc17f117a4a518c, CC Attribution
 - `vw-kombi.glb` - "VW Kombi 1969 LowPoly" by Scuderia Morello (https://sketchfab.com/scudmorello), https://sketchfab.com/3d-models/f6a7b54ec6d24d8e95992f68be6c930c, CC Attribution
+- `ford-f-250.glb` - "Ford f-250" by Res1n (https://sketchfab.com/Res1n), https://sketchfab.com/3d-models/870e97c1d9804427a6dbb1101260d1ae, CC Attribution
+- `hyundai-azera.glb` - "2009 Hyundai Azera" by Nieve5677 (https://sketchfab.com/niev), https://sketchfab.com/3d-models/711b67ea05f9441a863dce4badaca660, CC Attribution
+- `kia-carnival.glb` - "Kia Carnival 2011" by Doz3 (https://sketchfab.com/Doz3), https://sketchfab.com/3d-models/855c464351f244cbaafa8269a5d472df, CC Attribution
+- `land-rover-evoque.glb` - "Evoque racecar" by Vyacheslav (https://sketchfab.com/Vedunov.s), https://sketchfab.com/3d-models/6757216e76294b45b9190f6ef2635e8e, CC Attribution
+- `lexus-rx.glb` - "Lexus RX 350 MK2 2003-2008" by Merc_TV (https://sketchfab.com/szymonpasterczyk), https://sketchfab.com/3d-models/3c232be56b1b44e2aa6000a0f626680c, CC Attribution
+- `mercedes-benz-mersedes-e-class.glb` - "Mersedes-Benz E-class w212" by Black Snow (https://sketchfab.com/BlackSnow02), https://sketchfab.com/3d-models/none-820387a848a8449eb6565ff35e74388a, CC Attribution
+- `toyota-rav4.glb` - "2021 Toyota RAV4 Hybrid" by tonielpro520 (https://sketchfab.com/tonielpro520), https://sketchfab.com/3d-models/de74fe4e98004c92b1103947597d1b53, CC Attribution
 
 Add more by dropping `.glb` files in this folder. Per-file tweaks go in `cars.json` (weight, length in metres, front axis); see the header of `real_cars.py`.

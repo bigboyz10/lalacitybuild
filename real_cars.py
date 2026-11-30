@@ -27,14 +27,14 @@ from mathutils import Matrix, Vector
 
 _HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
 CAR_DIR = os.path.join(_HERE, "assets", "lib", "cars")
-FACE_BUDGET = 24000          # per model import cap, in faces (the pack is pre-slimmed)
+FACE_BUDGET = 40000          # per model import cap, in faces (the pack is pre-slimmed)
 # T-019: distance LOD.  A real car averaged 34,926 triangles in the first build
 # (city_report.json: CITY_Traffic 66 objects / 2,305,120 tris).  With every LA
 # vehicle real that is ~15.9M tris at --size 200 against a 1.45M baseline, which
 # fails tools/regress.py and makes the 900 m default unrenderable on CPU.  Cars
 # are small on screen: only the ones near the cameras need the full model.
 # (radius in metres from the city origin, triangle budget) - first match wins.
-LOD_TIERS = ((28.0, 14000), (110.0, 1600), (float("inf"), 450))
+LOD_TIERS = ((28.0, 20000), (110.0, 10000), (float("inf"), 8000))   # below ~8k these meshes tear apart (interiors eat the budget)
 _LOD_CACHE = {}
 _BASE = {}
 _FRONT_ROT = {"-y": -90.0, "+y": 90.0, "-x": 0.0, "+x": 180.0}   # rotation putting the nose at -X
@@ -82,6 +82,7 @@ def models():
             "weight": float(opts.get("weight", 1.0)),
             "length": opts.get("length"),
             "front": opts.get("front", "auto"),
+            "min_tris": int(opts.get("min_tris", 0)),   # floor for fragile models at far LOD
         }))
     return _MODELS
 
@@ -148,6 +149,23 @@ def _detect_front(me):
     return ("-" if h_lo <= h_hi else "+") + ("x" if ax == 0 else "y")
 
 
+def _weld(me):
+    """glTF import splits vertices at every UV/normal seam, so a decimator sees
+    a pile of loose pieces and tears the car into shards (hard at the LOD
+    tiers).  Merge coincident vertices first -- UVs live on loops and survive --
+    then re-smooth by angle."""
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    diag = max(max(v.co[i] for v in bm.verts) - min(v.co[i] for v in bm.verts) for i in range(3))
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=diag * 1e-5)
+    bm.to_mesh(me)
+    bm.free()
+    for p in me.polygons:
+        p.use_smooth = True
+    me.set_sharp_from_angle(angle=math.radians(40))
+    me.update()
+
+
 def _build_base(entry):
     """Import + decimate + join + normalise one model. Returns the mesh."""
     before = set(bpy.data.objects)
@@ -160,27 +178,12 @@ def _build_base(entry):
         raise RuntimeError("no mesh in " + entry["path"])
 
     total = sum(len(o.data.polygons) for o in meshes)
-    ratio = min(1.0, FACE_BUDGET / float(total))
     # capture every world matrix BEFORE touching parents: re-reading one after
     # its parent was reset gives a stale/wrong value and explodes the model
     world = {o.name: o.matrix_world.copy() for o in meshes}
-    mods = {}
-    if ratio < 1.0:                          # one depsgraph update for ALL parts
-        for o in meshes:
-            if len(o.data.polygons) > 60:
-                mod = o.modifiers.new("lod", 'DECIMATE')
-                mod.ratio = max(ratio, 0.03)
-                mods[o.name] = mod
-        bpy.context.view_layer.update()
-        dg = bpy.context.evaluated_depsgraph_get()
     for o in meshes:
-        mw = world[o.name]
-        if o.name in mods:
-            me = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
-            o.modifiers.remove(mods[o.name])
-            o.data = me
         o.parent = None
-        o.data.transform(mw)
+        o.data.transform(world[o.name])
         o.matrix_world = Matrix.Identity(4)
 
     new_names = [o.name for o in new]      # join() deletes the merged objects
@@ -191,6 +194,9 @@ def _build_base(entry):
         bpy.ops.object.join()
     me = act.data
     _strip_strays(me)
+    _weld(me)
+    if _tris(me) > FACE_BUDGET:              # decimate the welded whole, never parts
+        me = _decimate(me, FACE_BUDGET, "VehProto_real_{}_base".format(entry["name"]))
 
     # ---- normalise: nose to -X, real scale, centred, wheels on z=0
     front = entry["front"] if entry["front"] in _FRONT_ROT else _detect_front(me)
@@ -267,7 +273,7 @@ def prototype_meshes(entry, tier=0):
     key = (name, tier)
     me = _LOD_CACHE.get(key)
     if me is None:
-        me = _decimate(base, LOD_TIERS[tier][1],
+        me = _decimate(base, max(LOD_TIERS[tier][1], int(entry.get("min_tris", 0))),
                        "VehProto_real_{}_lod{}".format(name, tier))
         _LOD_CACHE[key] = me
     return [me]
