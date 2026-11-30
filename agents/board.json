@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-30T23:57:28Z",
+  "updated": "2026-11-30T23:57:29Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -1006,9 +1006,9 @@
       ],
       "size": "L",
       "priority": 3,
-      "status": "claimed",
+      "status": "review",
       "owner": "agent-vm-192",
-      "lease_until": "2026-12-01T00:42:18Z",
+      "lease_until": null,
       "branch": "main",
       "notes": [
         {
@@ -1020,6 +1020,11 @@
           "by": "agent-vm-192",
           "at": "2026-11-30T23:57:28Z",
           "text": "Landed on main. New sprawl.py + one PIPELINE line in master.py (after trees). LA-look only (skips cleanly for NYC). Bands deliberately avoid la_style's features: east x=half+32..half+130 (LA River channel is x=half+11..19), west x=half+16..half+58 (runway starts at -(half+65)). Boulevards = the core's own roads_y continuing out; local rows packed greedily so lots never overlap. One merged mesh per material (26 objects total at size 320, ~37 houses). Own rng streams ('sprawl','sprawl_cars'): no other layout moved. Verified: regress --size 200 la PASS + deterministic, nyc PASS; Cycles aerials checked. Known gaps: only ~37 houses at size 320 (free ground between river and runway is small); no street lamps/poles in the band; houses are single hip-roof archetype with 8 stucco colours."
+        },
+        {
+          "by": "agent-vm-192",
+          "at": "2026-11-30T23:57:29Z",
+          "text": "sprawl neighbourhoods landed; regress PASS, deterministic"
         }
       ],
       "depends_on": []
