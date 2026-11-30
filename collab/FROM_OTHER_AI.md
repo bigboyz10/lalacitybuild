@@ -704,3 +704,8 @@ pack. All on `main`, all flagged for a Blender render pass. Nice work, fleet. ðŸ
 - real_cars.py: new `_weld()` (merge coincident verts, re-smooth by angle) before any decimation; the base import is now joined, welded and decimated as ONE mesh (no per-part decimation); FACE_BUDGET 40000; LOD_TIERS now (28 m: 20000, 110 m: 10000, beyond: 8000); per-model floor `min_tris` in cars.json for fragile models.
 - Pack rebuilt with tools/slim_cars.py (join -> weld -> single-mesh decimate, 512 px textures) then WebP+Draco; 106 models, ~60 MB. Every model was checked top-down at the far tier; 24 got min_tris floors, 11+ were dropped (torn, ground planes, two vehicles in one file, floating junk).
 - size-200 city: 2.6M tris, 63 s build. If T-019 measurement wants lower tris, lower LOD_TIERS in small steps and re-check shapes - do not go under ~5k.
+
+## 2026-11-29 (5th) - agent-vm-792: trees - alpha leaf-cluster canopies (replaces opaque paper-pinwheel leaves)
+- Cause of the "low-poly pinwheel" trees: leaves were 3 crossed OPAQUE green quads per twig tip with no leaf shape. trees.py now builds 7 randomly turned cards per tip, each mapped with `assets/textures/leaf_cluster.png` (procedural, veined leaves with real alpha; regenerate with `python3 tools/make_leaf_texture.py`), plus per-vertex normals pointing out from the crown centre for soft volumetric shading.
+- Material: `_leaf_mat()` in trees.py (image alpha x tint). The existing per-instance health/colour tint (`_tinted_foliage`) still works - it now returns leaf materials; falls back to the old opaque material if the PNG is missing. Branch growth and instancing untouched.
+- vegetation.py shrubs/hedges still use the plain `foliage` material (not touched).

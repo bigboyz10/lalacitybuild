@@ -37,6 +37,52 @@ from core import CONFIG, U, rng, plan_city
 BASE_Z = 0.15
 GOLDEN = math.radians(137.5)
 
+# ---- alpha-cut leaf-cluster material (assets/textures/leaf_cluster.png) ------
+# The old canopy was opaque green quads, which read as paper pinwheels. Each
+# card now carries a bunch of individually shaded, veined leaves with real
+# transparency; the base foliage colour only tints it (ratio vs the reference).
+_LEAF_TEX = os.path.join(_HERE, "assets", "textures", "leaf_cluster.png")
+_LEAF_REF = (0x3d / 255.0, 0x59 / 255.0, 0x29 / 255.0)
+_LEAF_MATS = {}
+
+
+def _leaf_mat(name, rgb):
+    """rgb = 0..1 foliage colour; returns an alpha-cut material or None."""
+    mat = _LEAF_MATS.get(name)
+    if mat is not None:
+        return mat
+    if not os.path.isfile(_LEAF_TEX):
+        return None
+    tint = [max(0.35, min(1.6, c / r)) for c, r in zip(rgb, _LEAF_REF)]
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = bpy.data.images.load(_LEAF_TEX, check_existing=True)
+    tex.image.alpha_mode = 'STRAIGHT'
+    tex.extension = 'CLIP'
+    mix = nt.nodes.new("ShaderNodeMixRGB")
+    mix.blend_type = 'MULTIPLY'
+    mix.inputs[0].default_value = 1.0
+    mix.inputs[2].default_value = (tint[0], tint[1], tint[2], 1.0)
+    nt.links.new(tex.outputs["Color"], mix.inputs[1])
+    nt.links.new(mix.outputs[0], bsdf.inputs["Base Color"])
+    nt.links.new(tex.outputs["Alpha"], bsdf.inputs["Alpha"])
+    nt.links.new(bsdf.outputs[0], out.inputs["Surface"])
+    bsdf.inputs["Roughness"].default_value = 0.55
+    if "Specular IOR Level" in bsdf.inputs:
+        bsdf.inputs["Specular IOR Level"].default_value = 0.25
+    try:
+        mat.blend_method = 'HASHED'
+        mat.use_backface_culling = False
+    except Exception:
+        pass
+    _LEAF_MATS[name] = mat
+    return mat
+
 # species -> growth parameters
 #   height          overall metres
 #   clear           bare trunk before first branch (street trees are pruned high)
@@ -161,6 +207,10 @@ def _tinted_foliage(base_name, tint, R):
     for channel, mul in zip(rgb, jitter):
         out.append(max(0, min(255, int(channel * mul * 255))))
     name = "foliage_t{:02x}{:02x}{:02x}".format(*out)
+    lm = _leaf_mat("leaf_t{:02x}{:02x}{:02x}".format(*out), [v / 255.0 for v in out])
+    if lm is not None:
+        _TINT_MATS[key] = lm
+        return lm
     if name not in C.MATS:
         spec = dict(src)
         spec["base"] = "#{:02x}{:02x}{:02x}".format(*out)
@@ -287,27 +337,61 @@ def _n_children(spec, level, R):
 
 
 def _leaf_mesh(g, mat_name, col, name):
-    """Crossed quads at every twig tip - cheap, and breaks the silhouette."""
+    """Several alpha-cut leaf-cluster cards at every twig tip, randomly turned,
+    with normals pointing out from the crown centre so the canopy shades like
+    a soft volume instead of a pile of flat planes."""
     if not g.leaf_quads:
         return None
+    import random as _random
+    rr = _random.Random(len(g.leaf_quads) * 7919 + 13)
     bm = bmesh.new()
+    uv = bm.loops.layers.uv.new("UVMap")
+    cx = sum(p.x for p, _, _ in g.leaf_quads) / len(g.leaf_quads)
+    cy = sum(p.y for p, _, _ in g.leaf_quads) / len(g.leaf_quads)
+    cz = sum(p.z for p, _, _ in g.leaf_quads) / len(g.leaf_quads)
+    centre = Vector((cx, cy, cz))
+    up = Vector((0, 0, 1))
     for (pos, direction, size) in g.leaf_quads:
-        rot = direction.to_track_quat('Z', 'Y').to_matrix().to_4x4()
-        for k in range(3):
-            a = math.pi * k / 3.0
-            ca, sa = math.cos(a), math.sin(a)
-            w, h = size * 0.95, size * 1.25
-            pts = [Vector((-w * ca, -w * sa, -h * 0.25)),
-                   Vector(( w * ca,  w * sa, -h * 0.25)),
-                   Vector(( w * ca,  w * sa,  h * 0.85)),
-                   Vector((-w * ca, -w * sa,  h * 0.85))]
-            vs = [bm.verts.new(pos + (rot @ p)) for p in pts]
-            bm.faces.new(vs)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        for k in range(7):
+            n = Vector((rr.gauss(0, 1), rr.gauss(0, 1), rr.gauss(0, 1) * 0.8))
+            if n.length < 1e-4:
+                n = Vector((0, 0, 1))
+            n.normalize()
+            u = n.cross(up)
+            if u.length < 1e-3:
+                u = Vector((1, 0, 0))
+            u.normalize()
+            v = n.cross(u).normalized()
+            th = rr.uniform(-0.6, 0.6)
+            u, v = u * math.cos(th) + v * math.sin(th), v * math.cos(th) - u * math.sin(th)
+            c = pos + direction * size * 0.25 + Vector((rr.uniform(-1, 1), rr.uniform(-1, 1), rr.uniform(-1, 1))) * size * 0.45
+            s = size * rr.uniform(0.70, 0.90)
+            corners = [(-1, -1, 0.0, 0.0), (1, -1, 1.0, 0.0), (1, 1, 1.0, 1.0), (-1, 1, 0.0, 1.0)]
+            vs = [bm.verts.new(c + u * (a * s) + v * (b * s)) for a, b, _, _ in corners]
+            f = bm.faces.new(vs)
+            for loop, (_, _, tu, tv) in zip(f.loops, corners):
+                loop[uv].uv = (tu, tv)
     me = bpy.data.meshes.new(name + "_leaf_mesh")
     bm.to_mesh(me)
     bm.free()
-    me.materials.append(C.M(mat_name))
+    try:    # soft volumetric shading: blend crown-outward with up
+        nrm = []
+        for vtx in me.vertices:
+            d = (vtx.co - centre)
+            d = d.normalized() if d.length > 1e-4 else up
+            nrm.append(((d * 0.8 + up * 0.35)).normalized())
+        for p in me.polygons:
+            p.use_smooth = True
+        me.normals_split_custom_set_from_vertices(nrm)
+    except Exception:
+        pass
+    rgb = _LEAF_REF
+    src = C.PALETTE.get(mat_name)
+    if src and src.get("base"):
+        h = src["base"].lstrip("#")
+        rgb = tuple(int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
+    lm = _leaf_mat("leaf_" + mat_name, rgb)
+    me.materials.append(lm if lm is not None else C.M(mat_name))
     ob = bpy.data.objects.new(name + "_Leaves", me)
     C.link_object(ob, col)
     return ob
