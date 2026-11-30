@@ -35,6 +35,7 @@ PIPELINE = [
     ("traffic",    "traffic",          "build"),
     ("vegetation", "vegetation",       "build"),
     ("trees",      "trees",            "build"),
+    ("sprawl",     "sprawl",           "build"),
     ("la",         "la_style",         "build"),
     ("story",      "story",            "build"),
     ("signage",    "signage",          "build"),
