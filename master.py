@@ -71,8 +71,10 @@ CRITIQUE = """
  2. Windows are glass over a dark backing, but the wall mass is a solid box, so
     the recessed room volumes (T-004/T-013 parallax) stay buried: windows have
     no real depth. A panelised wall with true openings would fix it.
- 3. Beyond the blocks the ground is a flat dusty apron: no yards, fences,
-    scrub or lots, so the city sits on an empty plate in aerial views.
+ 3. sprawl.py now fills the strip between the LA River and the airport with
+    houses, but that strip is small (~37 houses at size 320). Past it the plate
+    is still bare dusty ground: no scrub, lots, fences or distant suburbs, and
+    the terrain edge shows as a hard line in high aerials.
  4. Highway: ramps are single-lane, gantry legends are text only (no route
     shields) and the deck stops dead at both ends with no continuation.
  5. Traffic is one frozen instant. Cars queue at reds and keep lanes, but
