@@ -156,6 +156,32 @@ _MURAL_BG = ("paint_blue", "paint_green", "paint_red", "paint_yellow",
              "stucco_sky", "stucco_terracotta", "stucco_butter", "stucco_sage")
 _MURAL_ACC = ("paint_white", "paint_yellow", "paint_red", "paint_blue",
               "paint_green", "paint_black", "stucco_peach", "stucco_cream")
+_MURAL_MAT = {   # weathered wall materials -> clean flat mural paint
+    "paint_white": "mural_white", "stucco_white": "mural_white",
+    "stucco_cream": "mural_cream", "paint_black": "mural_black",
+    "paint_yellow": "mural_yellow", "paint_green": "mural_green",
+    "paint_blue": "mural_blue", "paint_red": "mural_red",
+    "stucco_sky": "mural_sky", "stucco_terracotta": "mural_terracotta",
+    "stucco_butter": "mural_butter", "stucco_sage": "mural_sage",
+    "stucco_peach": "mural_peach",
+}
+
+
+def _wall_detail(sets, px, py, ux, uy, nx, ny, length, height, base_z):
+    """Blank LA wall dressing: concrete base band, control joints, downpipe."""
+    def strip(mat, a, z0, z1, w, out):
+        bm = sets.get(mat)
+        if bm is None:
+            bm = sets[mat] = bmesh.new()
+        _vquad_bm(bm, px + ux * a, py + uy * a, (z0 + z1) * 0.5, ux, uy, nx, ny,
+                  w, z1 - z0, out=out)
+    strip("concrete", 0.0, base_z, base_z + 1.1, length, 0.04)          # base band
+    nj = int(length / 6.0)
+    for i in range(1, nj):                                              # control joints
+        a = -length * 0.5 + i * length / nj
+        strip("concrete_lot", a, base_z + 1.1, base_z + height - 0.3, 0.07, 0.018)
+    end = length * 0.5 - 0.55                                           # downpipe
+    strip("metal_shutter", end, base_z + 0.1, base_z + height - 0.25, 0.14, 0.08)
 
 
 def _emit_mural(sets, name, face_i, px, py, ux, uy, nx, ny, length, height, base_z):
@@ -166,8 +192,9 @@ def _emit_mural(sets, name, face_i, px, py, ux, uy, nx, ny, length, height, base
     material name -> bmesh and is flushed into objects by emit_building.
     """
     g = random.Random(_name_hash(name, 3) * 31 + face_i)
-    if g.random() > 0.75:
-        return                                  # many walls stay plain
+    _wall_detail(sets, px, py, ux, uy, nx, ny, length, height, base_z)
+    if g.random() > 0.88:
+        return                                  # a few walls stay plain
     mw = min(length * 0.74, 26.0)
     top = base_z + height - 0.9
     bot = base_z + 1.1
@@ -179,6 +206,7 @@ def _emit_mural(sets, name, face_i, px, py, ux, uy, nx, ny, length, height, base
     cz = bot + mh * 0.5
 
     def lay(mat):
+        mat = _MURAL_MAT.get(mat, mat)
         bm = sets.get(mat)
         if bm is None:
             bm = sets[mat] = bmesh.new()

@@ -130,3 +130,9 @@ Known gap: strip malls only appear in LA *midtown* blocks, so small test maps
   sha256 checked); the script falls back to it when release `cars-v1` has no
   zip or the API is rate-limited. (The sandbox could not reach
   uploads.github.com, so the release itself has no asset attached.)
+- (follow-up, agent-vm-791) LA blank party walls: `_wall_detail` adds a concrete
+  base band, control joints every ~6 m and a downpipe; murals use new flat
+  `mural_*` materials (core.py) instead of the grainy `paint_*`/`stucco_*`, so
+  they read as paint, not felt. Mural chance 88%. Note: a blank party wall often
+  faces the neighbouring building, so many murals are hidden by design; the ones
+  on open lots / strip-mall ends show.
