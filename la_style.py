@@ -287,6 +287,57 @@ def build_palms(R, plan):
 # -----------------------------------------------------------------------------
 # backdrop: mountains + apron
 # -----------------------------------------------------------------------------
+def _apron_material():
+    """Ground for the 16 km apron. The shared la_ground material samples image
+    textures in world space; over a plane this large those tile thousands of
+    times and Cycles (no mip-mapping) aliases them into hard stripes toward the
+    horizon. This one is purely procedural: broad dry washes (hundreds of m),
+    scrub-field patches (tens of m) and a faint speckle, so it never tiles."""
+    mat = bpy.data.materials.get("la_apron")
+    if mat is not None:
+        return mat
+    mat = bpy.data.materials.new("la_apron")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Roughness"].default_value = 1.0
+    coord = nt.nodes.new("ShaderNodeTexCoord")
+
+    def noise(scale, detail, rough):
+        n = nt.nodes.new("ShaderNodeTexNoise")
+        n.inputs["Scale"].default_value = scale
+        n.inputs["Detail"].default_value = detail
+        n.inputs["Roughness"].default_value = rough
+        nt.links.new(coord.outputs["Object"], n.inputs["Vector"])
+        return n
+
+    broad = noise(0.0042, 4.0, 0.55)         # ~240 m washes
+    scrub = noise(0.030, 3.0, 0.60)          # ~33 m patches
+    fine = noise(0.35, 2.0, 0.50)            # ~3 m speckle
+    mix1 = nt.nodes.new("ShaderNodeMixRGB")
+    mix1.blend_type = "MIX"
+    mix1.inputs["Fac"].default_value = 0.30
+    nt.links.new(broad.outputs["Fac"], mix1.inputs["Color1"])
+    nt.links.new(scrub.outputs["Fac"], mix1.inputs["Color2"])
+    mix2 = nt.nodes.new("ShaderNodeMixRGB")
+    mix2.blend_type = "MIX"
+    mix2.inputs["Fac"].default_value = 0.12
+    nt.links.new(mix1.outputs["Color"], mix2.inputs["Color1"])
+    nt.links.new(fine.outputs["Fac"], mix2.inputs["Color2"])
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    cr = ramp.color_ramp
+    cr.elements[0].position, cr.elements[0].color = 0.30, (0.115, 0.082, 0.050, 1.0)  # dusty brown wash
+    cr.elements[1].position, cr.elements[1].color = 0.68, (0.255, 0.205, 0.125, 1.0)  # dry tan
+    e = cr.elements.new(0.52)
+    e.color = (0.175, 0.135, 0.082, 1.0)
+    nt.links.new(mix2.outputs["Color"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    return mat
+
+
 def _tint_mountain(mat):
     """Height-graded colour: hazy tan foothills -> dusty brown -> cool grey summits."""
     if mat is None or not mat.use_nodes:
@@ -377,7 +428,10 @@ def build_backdrop(R, plan):
                             segments=72)
     for v in bm2.verts:
         v.co.z = BASE_Z - 0.62
-    _finish("LA_Apron", bm2, "la_ground", col)
+    apron = _finish("LA_Apron", bm2, "la_ground", col)
+    if apron is not None:                    # T-030: see _apron_material
+        apron.data.materials.clear()
+        apron.data.materials.append(_apron_material())
     print("  backdrop: mountain ring r={:.0f}-{:.0f} m".format(r_in, r_in + depth))
 
 
