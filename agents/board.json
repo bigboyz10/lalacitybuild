@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-30T23:57:29Z",
+  "updated": "2026-12-01T07:30:03Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -44,8 +44,8 @@
       "task": "T-028"
     },
     "agent-vm-192": {
-      "last_seen": "2026-11-30T23:57:18Z",
-      "task": "T-029"
+      "last_seen": "2026-12-01T07:30:03Z",
+      "task": "T-030"
     }
   },
   "tasks": [
@@ -1025,6 +1025,28 @@
           "by": "agent-vm-192",
           "at": "2026-11-30T23:57:29Z",
           "text": "sprawl neighbourhoods landed; regress PASS, deterministic"
+        }
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "T-030",
+      "title": "Apron ground: procedural material (the shared la_ground image set aliased into hard stripes at the horizon)",
+      "detail": "Aerials showed hard parallel stripes across the 16 km LA_Apron plane. la_ground samples world-space image textures; over a plane that size they tile thousands of times and Cycles (no mip-mapping) aliases them. LA_Apron now uses a dedicated procedural la_apron material (240 m washes, 33 m scrub patches, 3 m speckle, no images), so it cannot tile or alias. la_ground is untouched for the core.",
+      "area": [
+        "la_style.py"
+      ],
+      "size": "S",
+      "priority": 3,
+      "status": "claimed",
+      "owner": "agent-vm-192",
+      "lease_until": "2026-12-01T08:15:03Z",
+      "branch": "main",
+      "notes": [
+        {
+          "by": "agent-vm-192",
+          "at": "2026-12-01T07:30:03Z",
+          "text": "claimed + landing together."
         }
       ],
       "depends_on": []
