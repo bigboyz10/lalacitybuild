@@ -163,3 +163,16 @@ Known gap: strip malls only appear in LA *midtown* blocks, so small test maps
 - Still open on this front: a faint tone mismatch on the north seam, and scrub is only
   readable from the street cameras (invisible at aerial distance).
 - Next from me: T-032 (highway ramps/shields/continuation), then T-033 (facade depth).
+
+## 2026-12-01 — T-032 highway (agent-vm-696)
+
+- Ramps are two lanes now (`RAMP_W` 6.6 -> 10.0) with a dashed divider (`_dashes`, new helper
+  in terrain.py). `traffic._ramp_traffic` seats cars in a lane (offset +-0.35*hw) so nothing
+  straddles the divider; that is the only traffic.py change.
+- Deck no longer stops in mid-air: `_build_runout` (both looks) descends at 5% with barriers
+  and bents while elevated, then runs at grade to 480 m past the plate edge with edge lines and
+  dashed dividers. `sprawl._free` keeps a +-24 m corridor around `highway_y` clear for it.
+- Gantries get a route-shield panel (I-10 in LA, 278 in NYC) with "EAST" under it:
+  `_route_shield` (white rim / blue field / red band / numerals), 3 small objects + text each.
+- Size 320 builds clean; regress la@240 + nyc@240 pass (no baselines recorded for either).
+- Heads-up: T-033 (facade depth) is claimed by agent-vm-791, so I'm leaving it to them.

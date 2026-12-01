@@ -145,6 +145,10 @@ def _ramp_traffic(col, detail):
                 continue
             kindv, fn = V._pick(R)
             yaw = math.atan2(ny_ - y, nx_ - x)
+            if hw >= 4.4:                              # T-032: two-lane ramp, seat the car in a lane
+                lane = R.choice((-1.0, 1.0)) * hw * 0.35
+                x += -math.sin(yaw) * lane
+                y += math.cos(yaw) * lane
             pitch = -math.atan2(nz_ - z, ds)          # +ve = nose down (rotation about +Y)
             objs = V.place_instanced("RampTraffic_{:03d}".format(n), fn, col, x, y, yaw,
                                      z=z + ROAD_Z)

@@ -167,7 +167,7 @@ def build_waterfront(plan, collection):
 #   side, and overhead sign gantries.  Every random choice comes from
 #   rng("highway"), so a given seed always builds the same highway.
 # -----------------------------------------------------------------------------
-RAMP_W = 6.6          # one lane + shoulders
+RAMP_W = 10.0         # T-032: two lanes + shoulders (was one lane, 6.6)
 RAMP_TAPER = 34.0     # length over which a ramp widens out of the deck edge
 RAMP_GRADE = 0.06
 
@@ -305,6 +305,41 @@ def _lane_line(name, st, sgn, inset, width, dz, mat, collection, min_hw=1.6, s_f
     return _bm_obj(name, bm, mat, collection)
 
 
+def _dashes(name, st, off, collection, dz=0.025, min_hw=4.6, s_from=0.0, pitch=9.0, dash=3.0,
+            width=0.15, mat="paint_white"):
+    """Dashed line at lateral offset `off` from the path centre (lane divider)."""
+    if len(st) < 2:
+        return None
+
+    def at(sv):
+        for i in range(len(st) - 1):
+            a, b = st[i], st[i + 1]
+            if a["s"] <= sv <= b["s"]:
+                f = (sv - a["s"]) / max(1e-6, b["s"] - a["s"])
+                return {k: a[k] + (b[k] - a[k]) * f for k in ("x", "y", "z", "tx", "ty", "hw")}
+        return None
+
+    bm = bmesh.new()
+    sv = max(s_from, 0.0) + pitch * 0.5
+    end = st[-1]["s"]
+    while sv + dash < end:
+        p0, p1 = at(sv), at(sv + dash)
+        sv += pitch
+        if not p0 or not p1 or p0["hw"] < min_hw or p1["hw"] < min_hw:
+            continue
+        quad = []
+        for pt in (p0, p1):
+            nx, ny = -pt["ty"], pt["tx"]
+            quad.append((pt["x"] + nx * (off + width * 0.5), pt["y"] + ny * (off + width * 0.5), pt["z"] + dz))
+            quad.append((pt["x"] + nx * (off - width * 0.5), pt["y"] + ny * (off - width * 0.5), pt["z"] + dz))
+        vs = [bm.verts.new(q) for q in (quad[1], quad[0], quad[2], quad[3])]
+        f = bm.faces.new(vs)
+        f.normal_update()
+        if f.normal.z < 0.0:
+            f.normal_flip()
+    return _bm_obj(name, bm, mat, collection) if bm.faces else None
+
+
 # ---- ramp planning -----------------------------------------------------------
 def _plan_ramps(plan, deck_top, width, hy, length):
     """Off-ramp (descends going east) + on-ramp (rises going east) on the city
@@ -422,6 +457,7 @@ def _build_ramp(rp, plan, collection, deck_top, R):
     # paint: yellow on the highway side, white on the outer edge
     _lane_line(tag + "_Line_In", st, inner, 0.75, 0.15, 0.025, "paint_yellow", collection)
     _lane_line(tag + "_Line_Out", st, -inner, 0.75, 0.15, 0.025, "paint_white", collection)
+    _dashes(tag + "_Divider", st, 0.0, collection, s_from=RAMP_TAPER)       # T-032: two lanes
     # piers where the ramp is a real bridge, every ~16 m on straight runs
     last_s, n = -99.0, 0
     for p in st:
@@ -442,10 +478,90 @@ def _build_ramp(rp, plan, collection, deck_top, R):
     return st
 
 
+# ---- deck run-out + at-grade continuation (T-032) ---------------------------
+RUNOUT_GRADE = 0.05
+
+
+def _build_runout(plan, collection, hy, deck_top, width, x_start, sgn, tag, tail_to):
+    """The deck used to stop flat, 9 m up, in mid-air. Continue it: descend at 5% until it
+    meets the ground (barriers + bents while elevated), then run on at grade toward the
+    horizon with the same edge lines and dashed lane dividers."""
+    half = plan["half"]
+    st = []
+    s = 0.0
+    x = x_start
+    while abs(x) < abs(tail_to):
+        x = x_start + sgn * s
+        g = ground_z(x, hy, half)
+        z = max(g + 0.06, deck_top - RUNOUT_GRADE * s)
+        st.append({"x": x, "y": hy, "hw": width * 0.5, "tx": sgn, "ty": 0.0,
+                   "s": s, "g": g, "z": z, "h": z - g})
+        s += 6.0
+    if len(st) < 3:
+        return None
+
+    def body_ring(p):
+        hw = p["hw"] + 0.18
+        bot = -(p["h"] + 0.3) if p["h"] <= 2.2 else -0.95
+        return [(-hw, 0.0), (hw, 0.0), (hw, bot), (-hw, bot)]
+
+    _sweep(tag + "_Body", st, body_ring, ["asphalt", "concrete"], collection, split_top=True)
+    up = []
+    for p in st:                                   # barriers only while it is elevated
+        if p["h"] < 1.2:
+            break
+        up.append(p)
+    if len(up) > 2:
+        for side, nm in ((-1, "L"), (1, "R")):
+            def ring(p, side=side):
+                c = side * (p["hw"] - 0.55)
+                return [(c - 0.30, 0.0), (c + 0.30, 0.0), (c + 0.14, 1.05), (c - 0.14, 1.05)]
+            _sweep("{}_Barrier_{}".format(tag, nm), up, ring, ["concrete"], collection)
+    for side in (-1, 1):                           # solid edge lines
+        _lane_line("{}_Edge_{}".format(tag, "L" if side < 0 else "R"), st, side, 1.1, 0.20, 0.012,
+                   "paint_white", collection)
+    for lane in (-5.25, 5.25):                     # dashed lane dividers
+        _dashes("{}_Dash_{}".format(tag, "L" if lane < 0 else "R"), st, lane, collection,
+                dz=0.012, min_hw=0.0, width=0.15)
+    last_s, n = -99.0, 0
+    for p in st:                                   # bents while it is a real bridge
+        if p["h"] > 2.8 and p["s"] - last_s >= 24.0:
+            last_s = p["s"]
+            ht = p["h"] - 1.0
+            add_cylinder("{}_Pier_{:02d}".format(tag, n), 1.15, ht,
+                         loc=(p["x"], hy, p["g"] + ht * 0.5), radius_top=1.45,
+                         mat="concrete", collection=collection, segments=20)
+            add_box("{}_PierCap_{:02d}".format(tag, n), (2.6, width - 2.0, 1.0),
+                    loc=(p["x"], hy, p["z"] - 0.51), mat="concrete", collection=collection, bevel=0.06)
+            add_box("{}_PierFoot_{:02d}".format(tag, n), (3.6, 3.6, 0.6),
+                    loc=(p["x"], hy, p["g"] + 0.27), mat="concrete", collection=collection, bevel=0.05)
+            n += 1
+    return st
+
+
 # ---- overhead sign gantries --------------------------------------------------
 _LA_DEST = ["DOWNTOWN", "HARBOR FWY", "SANTA MONICA", "LONG BEACH", "PASADENA",
             "CIVIC CENTER", "HOLLYWOOD", "LAX AIRPORT"]
 _NYC_DEST = ["MIDTOWN", "BROOKLYN", "THE BRONX", "FDR DRIVE", "WALL STREET"]
+
+
+def _route_shield(num, xa, yc, zc, collection, idx, pi):
+    """Interstate-style route shield: white outline, blue field, red top band, white numerals.
+    Layered a few mm apart in front of the green panel (the gantry faces -X)."""
+    outer = [(-0.60, 0.62), (-0.30, 0.78), (0.0, 0.70), (0.30, 0.78), (0.60, 0.62),
+             (0.60, -0.05), (0.36, -0.52), (0.0, -0.75), (-0.36, -0.52), (-0.60, -0.05)]
+    k = 0.86
+    blue = [(py * k, pz * k) for py, pz in outer]
+    red = [(-0.516, 0.533), (-0.258, 0.671), (0.0, 0.602), (0.258, 0.671), (0.516, 0.533),
+           (0.516, 0.32), (-0.516, 0.32)]
+    for nm, pts, mat, dx in (("Rim", outer, "paint_white", 0.0), ("Field", blue, "paint_blue", -0.004),
+                             ("Band", red, "paint_red", -0.008)):
+        b = bmesh.new()
+        b.faces.new([b.verts.new((xa + dx, yc + py, zc + pz)) for py, pz in pts])
+        _bm_obj("Gantry_{:02d}_Shield{}_{}_{}".format(idx, nm, pi, num), b, mat, collection)
+    face = (math.pi * 0.5, 0.0, -math.pi * 0.5)
+    _text_obj(str(num), "Gantry_{:02d}_ShieldNum_{}".format(idx, pi), 0.58, "paint_white", collection,
+              (xa - 0.020, yc, zc - 0.17), 0.95, face)
 
 
 def _build_gantry(idx, gx, panels, collection, hy, deck_top, width):
@@ -491,6 +607,11 @@ def _build_gantry(idx, gx, panels, collection, hy, deck_top, width):
         for sy in (-0.28, 0.28):
             _bm_cube(steel, (gx - 0.55, yc + w * sy, deck_top + 8.45), (0.70, 0.05, 0.05))
             _bm_cube(lamps, (gx - 0.95, yc + w * sy, deck_top + 8.45), (0.55, 0.32, 0.14))
+        if pn.get("shield"):                        # T-032: route shield over the cardinal direction
+            _route_shield(pn["shield"], gx - 0.372, yc, zc + 0.32, collection, idx, pi)
+            _text_obj(pn["lines"][0], "Gantry_{:02d}_Text_{}_0".format(idx, pi), 0.42,
+                      "paint_white", collection, (gx - 0.375, yc, zc - 0.80), w - 0.9, face)
+            continue
         lines = pn["lines"]
         arrow = pn.get("arrow")
         xt = gx - 0.375
@@ -731,6 +852,13 @@ def build_highway(plan, collection):
                           # walks it, reversed for the on-ramp, to seat cars on the deck
                           "stations": [(p["x"], p["y"], p["z"], p["hw"]) for p in st]})
 
+    # ---- T-032: carry the deck past both ends (descend, then at-grade to the horizon)
+    ext_out = half + 170.0 + 480.0
+    n_run = 0
+    for sgn_, x_s, rtag in ((1.0, -x0, "Highway_RunOut_E"), (-1.0, x0, "Highway_RunOut_W")):
+        if _build_runout(plan, collection, hy, deck_top, width, x_s, sgn_, rtag, ext_out):
+            n_run += 1
+
     # ---- overhead sign gantries: advance + exit for the off-ramp, one more
     # ahead of the on-ramp merge; a generic pair when no ramps fit
     dest = list(_LA_DEST if la else _NYC_DEST)
@@ -754,15 +882,16 @@ def build_highway(plan, collection):
     for gx, panels, _exit in gantries:
         if gx < x0 + 25.0 or gx > -x0 - 25.0:
             continue
+        panels = [{"lines": ["EAST"], "shield": "10" if la else "278"}] + list(panels)
         for pn in panels:
-            pn["w"] = _panel_width(pn["lines"])
+            pn["w"] = 3.6 if pn.get("shield") else _panel_width(pn["lines"])
         _build_gantry(gi, gx, panels, collection, hy, deck_top, width)
         gi += 1
 
     C.set_asset("highway_y", hy)
     C.set_asset("highway_deck_z", deck_top)
     C.set_asset("highway_ramps", ramp_info)
-    print("  highway: {} bents, {} ramps, {} gantries".format(idx, len(ramps), gi))
+    print("  highway: {} bents, {} ramps, {} gantries, {} run-outs".format(idx, len(ramps), gi, n_run))
 
 
 # -----------------------------------------------------------------------------

@@ -279,6 +279,8 @@ def _free(x, y, half, reach, hy):
         return False
     if abs(y - hy) < 70.0 and ax < half + 160.0:             # highway deck and ramps
         return False
+    if abs(y - hy) < 24.0:                                   # highway run-out / at-grade continuation
+        return False
     if x > 0 and x < half + reach + 28.0 and y <= hy + 70.0:  # east sprawl + LA River
         return False
     if x < 0 and ax < half + 152.0 and abs(y) < max(320.0, hy + 70.0):   # west sprawl + airport
