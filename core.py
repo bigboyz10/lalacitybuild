@@ -461,6 +461,7 @@ PALETTE = {
     "metal":          dict(base="#71757a", roughness=0.42, metallic=0.90, bump=0.18, bump_scale=14, var_noise=4, grime=0.40),
     "metal_dark":     dict(base="#3a3c3f", roughness=0.50, metallic=0.85, bump=0.22, bump_scale=14, var_noise=4, grime=0.35),
     "metal_galv":     dict(base="#909699", roughness=0.55, metallic=0.80, bump=0.25, bump_scale=18, var_noise=6, grime=0.45),
+    "metal_shutter":  dict(base="#b4b3ab", roughness=0.62, metallic=0.20, bump=0.35, bump_scale=60, var_noise=6, grime=0.40),
     "rust":           dict(base="#8a4a2a", roughness=0.80, metallic=0.55, bump=0.55, bump_scale=24, var_noise=9, grime=0.6),
     "copper_patina":  dict(base="#4f7f6f", roughness=0.70, metallic=0.60, bump=0.35, bump_scale=18, var_noise=7, grime=0.5),
     "wood":           dict(base="#6b4a2f", roughness=0.86, bump=0.45, bump_scale=20, var_noise=8, grime=0.45),

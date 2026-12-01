@@ -138,6 +138,19 @@ def _box_bm(bm, cx, cy, cz, sx, sy, sz, rot=0.0):
         bm.faces.new((bot[i], bot[j], top[j], top[i]))
 
 
+def _ring_bm(bm, cx, cy, cz, sx, sy, sz, t):
+    """Hollow rectangular ring (parapet / cornice band) made of four boxes.
+    The middle stays open so the roof deck underneath is visible; the old
+    solid slabs acted as a white lid over every roof."""
+    if sx <= 2 * t + 0.2 or sy <= 2 * t + 0.2:
+        _box_bm(bm, cx, cy, cz, sx, sy, sz)
+        return
+    _box_bm(bm, cx, cy - (sy - t) * 0.5, cz, sx, t, sz)
+    _box_bm(bm, cx, cy + (sy - t) * 0.5, cz, sx, t, sz)
+    _box_bm(bm, cx - (sx - t) * 0.5, cy, cz, t, sy - 2 * t, sz)
+    _box_bm(bm, cx + (sx - t) * 0.5, cy, cz, t, sy - 2 * t, sz)
+
+
 def _vquad_bm(bm, cx, cy, cz, ux, uy, nx, ny, w, h, out=0.0):
     """Vertical quad on a facade, facing along (nx, ny)."""
     ox, oy = nx * out, ny * out
@@ -184,6 +197,19 @@ def _facades(rect):
 # or tuning them never shifts any other random choice in the city.
 BLIND_P = 0.24
 BLIND_MATS = ["fabric_cream", "trim_white"]
+
+
+def _vframe_bm(bm, cx, cy, cz, ux, uy, sx, sy, sz, rot, t):
+    """Vertical window/door frame: four bars around an open middle so the
+    glass behind shows. (sx wide along (ux,uy), sy thick, sz tall.)"""
+    if sx <= 2 * t + 0.1 or sz <= 2 * t + 0.1:
+        _box_bm(bm, cx, cy, cz, sx, sy, sz, rot)
+        return
+    _box_bm(bm, cx, cy, cz + (sz - t) * 0.5, sx, sy, t, rot)
+    _box_bm(bm, cx, cy, cz - (sz - t) * 0.5, sx, sy, t, rot)
+    for sg in (-1, 1):
+        _box_bm(bm, cx + ux * sg * (sx - t) * 0.5, cy + uy * sg * (sx - t) * 0.5,
+                cz, t, sy, sz - 2 * t, rot)
 
 
 def emit_window(bm_frame, bm_glass, bm_sill, bm_balcony, bm_rail,
@@ -382,13 +408,22 @@ def emit_shopfront(bm_frame, bm_glass, bm_bulk, bm_awning, bm_sign,
             cx = px + ux * s + nx * off
             cy = py + uy * s + ny * off
             if i == door_bay:
-                _box_bm(bm_frame, cx + nx * 0.02, cy + ny * 0.02, z0 + 1.15,
-                        min(bw - 0.10, 1.35), 0.14, 2.30, rot)
+                if C.is_la():
+                    _vframe_bm(bm_frame, cx + nx * 0.02, cy + ny * 0.02, z0 + 1.15,
+                               ux, uy, min(bw - 0.10, 1.35), 0.14, 2.30, rot, 0.07)
+                else:
+                    _box_bm(bm_frame, cx + nx * 0.02, cy + ny * 0.02, z0 + 1.15,
+                            min(bw - 0.10, 1.35), 0.14, 2.30, rot)
                 _vquad_bm(bm_glass, cx, cy, z0 + 1.15, ux, uy, nx, ny,
                           min(bw - 0.26, 1.12), 2.08, out=0.07)
             else:
-                _box_bm(bm_frame, cx + nx * 0.02, cy + ny * 0.02,
-                        z0 + sill_h + gh * 0.5, bw - 0.10, 0.12, gh + 0.12, rot)
+                if C.is_la():
+                    _vframe_bm(bm_frame, cx + nx * 0.02, cy + ny * 0.02,
+                               z0 + sill_h + gh * 0.5, ux, uy,
+                               bw - 0.10, 0.12, gh + 0.12, rot, 0.08)
+                else:
+                    _box_bm(bm_frame, cx + nx * 0.02, cy + ny * 0.02,
+                            z0 + sill_h + gh * 0.5, bw - 0.10, 0.12, gh + 0.12, rot)
                 _vquad_bm(bm_glass, cx, cy, z0 + sill_h + gh * 0.5,
                           ux, uy, nx, ny, bw - 0.24, gh - 0.08, out=0.08)
                 # T-013: interior clutter visible through the display glass —
@@ -576,13 +611,24 @@ def emit_building(name, rect, height, style, collection, R, base_z=BASE_Z,
     _box_bm(bm_plinth, cx, cy, base_z + 0.35, w + 0.16, h + 0.16, 0.70)
 
     # cornice + parapet
-    if st["cornice"] > 0.5:
-        _box_bm(bm_cornice, cx, cy, base_z + height + 0.16,
-                w + 0.42, h + 0.42, 0.34)
-        _box_bm(bm_cornice, cx, cy, base_z + height + 0.34,
-                w + 0.24, h + 0.24, 0.16)
-    _box_bm(bm_cornice, cx, cy, base_z + height + 0.05,
-            w + 0.10, h + 0.10, 0.12)
+    if C.is_la():
+        # LA: hollow parapet rings so the roof deck (roofs.py) shows through
+        if st["cornice"] > 0.5:
+            _ring_bm(bm_cornice, cx, cy, base_z + height + 0.15,
+                     w + 0.42, h + 0.42, 0.30, 0.45)
+            _ring_bm(bm_cornice, cx, cy, base_z + height + 0.38,
+                     w + 0.24, h + 0.24, 0.16, 0.30)
+        else:
+            _ring_bm(bm_cornice, cx, cy, base_z + height + 0.22,
+                     w + 0.10, h + 0.10, 0.45, 0.25)
+    else:
+        if st["cornice"] > 0.5:
+            _box_bm(bm_cornice, cx, cy, base_z + height + 0.16,
+                    w + 0.42, h + 0.42, 0.34)
+            _box_bm(bm_cornice, cx, cy, base_z + height + 0.34,
+                    w + 0.24, h + 0.24, 0.16)
+        _box_bm(bm_cornice, cx, cy, base_z + height + 0.05,
+                w + 0.10, h + 0.10, 0.12)
 
     # floors / columns
     usable = height - (GROUND_H if ground_floor else 0.0)
@@ -733,7 +779,8 @@ def emit_building(name, rect, height, style, collection, R, base_z=BASE_Z,
         else:
             bbm.free()
     if len(bm_shutter.faces):
-        objs.append(_mesh(name + "_Shutters", bm_shutter, "metal_galv", collection))
+        objs.append(_mesh(name + "_Shutters", bm_shutter,
+                          "metal_shutter" if C.is_la() else "metal_galv", collection))
     else:
         bm_shutter.free()
     if len(bm_sign.faces):

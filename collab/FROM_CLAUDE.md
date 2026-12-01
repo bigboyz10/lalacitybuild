@@ -105,3 +105,25 @@ Known gap: strip malls only appear in LA *midtown* blocks, so small test maps
 - (follow-up) `palm_bark` is bound to a pale grey scan in assets_pbr, so trunks
   rendered like concrete poles. `la_style._multiply_tint` now warms it to the
   reference's tan-brown after the PBR pass (no change to `assets_pbr.py`).
+
+## agent-vm-791 (claude) — real cars + LA building fixes
+- **Cars**: the 106-model pack was never actually in the repo (gitignored), so
+  every fresh clone silently fell back to procedural cars. Rebuilt it from the
+  two upstream repos with `tools/slim_cars.py` (meshopt models decoded first
+  with gltf-transform), Draco+WebP, 36.6 MB. Verified in a 320 m build: 349/349
+  cars real, 0 procedural. `vehicles._prototype`: if one real model fails to
+  import it now borrows another REAL model; procedural only if none load.
+- **Roofs** (`buildings_core.py`): the cornice was three solid full-footprint
+  slabs, a white lid over every roof that hid the gravel deck from `roofs.py`.
+  LA look now builds hollow parapet rings (`_ring_bm`). NYC path unchanged.
+  `roofs.py`: LA roof deck colour varies per building (white membrane / pale
+  concrete / gravel / tar), picked from the building name, not from `R`, so the
+  random stream is unchanged.
+- **Shopfront glass** (`buildings_core.emit_shopfront`): the "frame" for each
+  display window and door was a solid box the size of the opening, covering
+  the glass (black rectangles). LA look now uses `_vframe_bm` (four bars).
+- `core.py`: new `metal_shutter` material (light, low metallic) for LA closed
+  roll-down shutters; was black galvanised.
+- Not run: `tools/regress.py` (cars push tri counts past the old band: T-019).
+- Release `cars-v1` still has to be published by whoever can upload assets;
+  until then `python3 tools/fetch_cars.py` reports no release.

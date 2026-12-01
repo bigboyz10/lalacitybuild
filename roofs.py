@@ -40,9 +40,18 @@ def build():
         cx, cy = (x0 + x1) * 0.5, (y0 + y1) * 0.5
 
         # roof deck
+        deck_mat = "gravel" if R.random() < 0.5 else "asphalt_patch"
+        if C.is_la():
+            # LA roofs are not all one colour: white cool-roof membrane, pale
+            # concrete, grey gravel, dark tar. Picked from the building name
+            # (not from R) so the random stream for the rest of this module
+            # is unchanged.
+            hv = sum(ord(ch) * (i + 1) for i, ch in enumerate(b["name"])) % 100
+            deck_mat = ("trim_white" if hv < 22 else
+                        "concrete_panel" if hv < 40 else
+                        "gravel" if hv < 75 else "asphalt_patch")
         add_plane("{}_RoofDeck".format(b["name"]), (w - 0.5, h - 0.5),
-                  loc=(cx, cy, z + 0.02),
-                  mat="gravel" if R.random() < 0.5 else "asphalt_patch",
+                  loc=(cx, cy, z + 0.02), mat=deck_mat,
                   collection=collection)
 
         # stair / lift bulkhead
