@@ -836,6 +836,146 @@ def _metro(plan):
     print("  metro: entrance at ({:.0f},{:.0f})".format(x, y))
 
 
+def _surface_lots(plan):
+    """LA: blocks the building placer skipped (density roll) used to stay bare
+    concrete slabs. In LA an empty block is a surface parking lot: asphalt,
+    stall rows, a mix of parked (real) cars and a few light poles. Own RNG
+    stream, so nothing else in the build shifts."""
+    from buildings_core import _box_bm, _mesh
+    import vehicles as V
+    from core import add_cylinder
+    R = rng("la_lots")
+    blds = [b for b in C.get_asset("buildings", []) if b]
+    cons = C.get_asset("construction_lots", set()) or set()
+    col = C.col("CITY_LA")
+    vcol = C.col("CITY_Vehicles")
+    inset = U["sidewalk"] + 1.2
+    stall_w, stall_d, aisle = 2.7, 5.4, 6.2
+    n_lots = n_cars = 0
+
+    for bi, b in enumerate(plan["blocks"]):
+        if b["district"] == "parkland" or bi in cons:
+            continue
+        if b["w"] < 34.0 or b["h"] < 34.0:
+            continue
+        x0, y0, x1, y1 = b["x0"], b["y0"], b["x1"], b["y1"]
+        inb = [bb["rect"] for bb in blds
+               if x0 <= (bb["rect"][0] + bb["rect"][2]) * 0.5 <= x1 and
+               y0 <= (bb["rect"][1] + bb["rect"][3]) * 0.5 <= y1]
+        lx0, ly0, lx1, ly1 = x0 + inset, y0 + inset, x1 - inset, y1 - inset
+        if inb:
+            # partly built block (never residential: those get houses + lawn):
+            # use the biggest free strip beside the buildings, if it is big
+            if b["district"] == "residential":
+                continue
+            bx0 = min(r[0] for r in inb) - 3.0
+            by0 = min(r[1] for r in inb) - 3.0
+            bx1 = max(r[2] for r in inb) + 3.0
+            by1 = max(r[3] for r in inb) + 3.0
+            cands = [(lx0, ly0, min(lx1, bx0), ly1), (max(lx0, bx1), ly0, lx1, ly1),
+                     (lx0, ly0, lx1, min(ly1, by0)), (lx0, max(ly0, by1), lx1, ly1)]
+            cands = [c for c in cands if c[2] - c[0] >= 24.0 and c[3] - c[1] >= 24.0]
+            if not cands:
+                continue
+            lx0, ly0, lx1, ly1 = max(cands, key=lambda c: (c[2] - c[0]) * (c[3] - c[1]))
+            if (lx1 - lx0) * (ly1 - ly0) < 1500.0:
+                continue
+        W, H = lx1 - lx0, ly1 - ly0
+        if W < 20.0 or H < 20.0:
+            continue
+        name = "SurfLot_{:03d}".format(bi)
+        add_box(name + "_Asphalt", (W, H, 0.06),
+                loc=((lx0 + lx1) * 0.5, (ly0 + ly1) * 0.5, BASE_Z + 0.03),
+                mat="asphalt", collection=col)
+        zt = BASE_Z + 0.06
+
+        # rows of stalls: double-loaded bays (stall + aisle + stall)
+        rows = []                                           # (y_start, facing)
+        yb = ly0 + 1.0
+        while yb + stall_d * 2 + aisle <= ly1 - 0.5:
+            rows.append((yb, 1))                            # cars nose north
+            rows.append((yb + stall_d + aisle, -1))         # cars nose south
+            yb += stall_d * 2 + aisle + 0.4
+        if yb + stall_d <= ly1 - 0.5:
+            rows.append((yb, 1))
+        stripes = bmesh.new()
+        occ = R.uniform(0.25, 0.75)
+        n_x = int((W - 2.0) / stall_w)
+        xs0 = (lx0 + lx1) * 0.5 - n_x * stall_w * 0.5
+        for (ry, facing) in rows:
+            for i in range(n_x + 1):
+                _box_bm(stripes, xs0 + i * stall_w, ry + stall_d * 0.5, zt + 0.012,
+                        0.10, stall_d, 0.012)
+            for i in range(n_x):
+                if n_cars >= 380 or R.random() > occ:
+                    continue
+                kind, fn = V._pick(R)
+                cx = xs0 + (i + 0.5) * stall_w + R.uniform(-0.12, 0.12)
+                cy = ry + stall_d * 0.5 + R.uniform(-0.15, 0.15)
+                rot = (math.pi * 0.5 if facing > 0 else -math.pi * 0.5) + R.uniform(-0.05, 0.05)
+                V.place_instanced("LotCar_{:03d}_{:03d}".format(bi, n_cars), fn, vcol,
+                                  cx, cy, rot, z=zt)
+                n_cars += 1
+        _mesh(name + "_Stripes", stripes, "paint_white", col)
+
+        # light poles on the lot
+        for (px, py) in ((lx0 + 3.0, ly0 + 3.0), (lx1 - 3.0, ly0 + 3.0),
+                         (lx0 + 3.0, ly1 - 3.0), (lx1 - 3.0, ly1 - 3.0),
+                         ((lx0 + lx1) * 0.5, (ly0 + ly1) * 0.5)):
+            add_cylinder("{}_Pole_{:.0f}_{:.0f}".format(name, px, py), 0.09, 7.5,
+                         loc=(px, py, zt + 3.75), mat="metal_galv", collection=col,
+                         segments=8)
+            add_box("{}_Lamp_{:.0f}_{:.0f}".format(name, px, py), (0.9, 0.35, 0.18),
+                    loc=(px, py, zt + 7.55), mat="metal_dark", collection=col)
+        n_lots += 1
+    print("  surface lots: {}  parked cars: {}".format(n_lots, n_cars))
+    return n_lots
+
+
+def _residential_fill(plan):
+    """LA residential blocks only ever got ONE row of townhouses (south edge) and
+    a bare slab behind it. Mirror a second row on the north edge and lay a dry
+    lawn between the rows. Own RNG stream; skipped when the block already has a
+    midrise at the back or is a construction site."""
+    import buildings_types as BT
+    R = rng("la_resfill")
+    cons = C.get_asset("construction_lots", set()) or set()
+    blds = C.get_asset("buildings", None)
+    col = C.col("CITY_Buildings")
+    detail = 1.0 if CONFIG["quality"] == "high" else 0.62
+    names = {b["name"] for b in (blds or []) if b}
+    n_rows = 0
+    for bi, b in enumerate(plan["blocks"]):
+        if b["district"] != "residential" or bi in cons:
+            continue
+        if not any(n.startswith("TH_{}_".format(bi)) for n in names):
+            continue                                        # block was left empty
+        if "MidBack_{}".format(bi) in names:
+            continue
+        inner = BT._inner(b)
+        iw, ih = inner[2] - inner[0], inner[3] - inner[1]
+        if ih < 44.0 or iw < 16.0:
+            continue
+        depth = min(ih * 0.55, 15.0)
+        n = max(2, int(iw / 7.5))
+        for k, r in enumerate(BT._row(inner, n, depth, "N")):
+            if r[2] - r[0] < 4.2:
+                continue
+            res = BT.townhouse("THN_{}_{}".format(bi, k), r, R, col, detail)
+            if res and blds is not None:
+                blds.append(res)
+        # dry lawn in the middle (the grass material is already tan-dried by
+        # _dry_parkways)
+        ly0, ly1 = inner[1] + depth + 0.6, inner[3] - depth - 0.6
+        if ly1 - ly0 > 4.0:
+            add_box("ResLawn_{:03d}".format(bi), (iw, ly1 - ly0, 0.04),
+                    loc=((inner[0] + inner[2]) * 0.5, (ly0 + ly1) * 0.5, BASE_Z + 0.02),
+                    mat="grass", collection=C.col("CITY_LA"))
+        n_rows += 1
+    print("  residential rows added: {}".format(n_rows))
+    return n_rows
+
+
 def build():
     if not C.is_la():
         return 0
@@ -850,6 +990,14 @@ def build():
     _metro(plan)
     build_haze(plan)
     _la_fences(R, plan)
+    try:
+        _residential_fill(plan)
+    except Exception as exc:                    # never break the city build
+        print("  !! residential fill failed: {}".format(exc))
+    try:
+        _surface_lots(plan)
+    except Exception as exc:                    # never break the city build
+        print("  !! surface lots failed: {}".format(exc))
     return build_palms(R, plan)
 
 

@@ -140,3 +140,10 @@ Known gap: strip malls only appear in LA *midtown* blocks, so small test maps
   scaled with AREA (rows of rooftop units, skylight runs, hatches, vents, membrane
   seams), merged into a few meshes per building, own RNG (R untouched). CITY_Roofs
   ~11k -> ~34k tris at size 480. `master.CRITIQUE` refreshed (cars + roofs closed).
+- (agent-vm-791) `la_style._surface_lots`: LA blocks the placer skipped (density
+  roll) or only partly built (non-residential) get a striped surface lot with
+  parked REAL cars (cap 380) and light poles. `la_style._residential_fill`:
+  residential blocks that only had one south townhouse row get a mirrored north
+  row (BT.townhouse, own RNG) and a dry lawn. Both use their own RNG streams
+  (`la_lots`, `la_resfill`); R untouched. Size 480: 2 lots / 325 cars, 2 rows;
+  scene ~13.5M tris (CITY_Vehicles ~3M of it). Watch render weight.
