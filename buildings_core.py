@@ -138,6 +138,113 @@ def _box_bm(bm, cx, cy, cz, sx, sy, sz, rot=0.0):
         bm.faces.new((bot[i], bot[j], top[j], top[i]))
 
 
+def _name_hash(name, salt=1):
+    """Stable small integer from a building name. Used to vary materials
+    without drawing from the shared random stream (keeps layouts unchanged)."""
+    return sum(ord(ch) * (i + salt) for i, ch in enumerate(name))
+
+
+def _vpoly_bm(bm, cx, cy, cz, ux, uy, nx, ny, pts, out=0.0):
+    """Planar polygon on a facade; pts are (along-wall, up) offsets from (cx,cy,cz)."""
+    ox, oy = nx * out, ny * out
+    vs = [bm.verts.new((cx + ux * a + ox, cy + uy * a + oy, cz + b)) for (a, b) in pts]
+    if len(vs) >= 3:
+        bm.faces.new(vs)
+
+
+_MURAL_BG = ("paint_blue", "paint_green", "paint_red", "paint_yellow",
+             "stucco_sky", "stucco_terracotta", "stucco_butter", "stucco_sage")
+_MURAL_ACC = ("paint_white", "paint_yellow", "paint_red", "paint_blue",
+              "paint_green", "paint_black", "stucco_peach", "stucco_cream")
+
+
+def _emit_mural(sets, name, face_i, px, py, ux, uy, nx, ny, length, height, base_z):
+    """LA blank party wall: a mural or a faded ghost sign.
+
+    Uses its own random generator seeded from the building name so the shared
+    stream R (and therefore every existing layout) is untouched. `sets` maps
+    material name -> bmesh and is flushed into objects by emit_building.
+    """
+    g = random.Random(_name_hash(name, 3) * 31 + face_i)
+    if g.random() > 0.75:
+        return                                  # many walls stay plain
+    mw = min(length * 0.74, 26.0)
+    top = base_z + height - 0.9
+    bot = base_z + 1.1
+    mh = min(top - bot, g.uniform(5.5, 9.5))
+    if mw < 5.0 or mh < 3.0:
+        return
+    cx0 = px + ux * g.uniform(-0.08, 0.08) * length
+    cy0 = py + uy * g.uniform(-0.08, 0.08) * length
+    cz = bot + mh * 0.5
+
+    def lay(mat):
+        bm = sets.get(mat)
+        if bm is None:
+            bm = sets[mat] = bmesh.new()
+        return bm
+
+    layer = [0]
+    def off():
+        layer[0] += 1
+        return 0.02 + layer[0] * 0.012
+
+    def rect(mat, a0, a1, b0, b1):
+        _vquad_bm(lay(mat), cx0 + ux * (a0 + a1) * 0.5, cy0 + uy * (a0 + a1) * 0.5,
+                  cz + (b0 + b1) * 0.5, ux, uy, nx, ny, a1 - a0, b1 - b0, out=off())
+
+    hw, hh = mw * 0.5, mh * 0.5
+    if g.random() < 0.65:
+        # --- colour-field mural: background, skyline bars, sun, stripes
+        bg = g.choice(_MURAL_BG)
+        rect(bg, -hw, hw, -hh, hh)
+        accents = [m for m in _MURAL_ACC if m != bg]
+        # stepped skyline of bars along the bottom
+        x = -hw
+        while x < hw - 0.6:
+            bw = min(g.uniform(0.9, 2.6), hw - x)
+            rect(g.choice(accents), x, x + bw, -hh, -hh + g.uniform(0.15, 0.55) * mh)
+            x += bw
+        # sun / moon disc
+        r = g.uniform(0.14, 0.26) * mh
+        dx = g.uniform(-0.55, 0.55) * hw
+        dy = g.uniform(0.0, 0.35) * hh
+        pts = [(dx + r * math.cos(t * math.pi / 8.0), dy + r * math.sin(t * math.pi / 8.0))
+               for t in range(16)]
+        _vpoly_bm(lay(g.choice(accents)), cx0, cy0, cz, ux, uy, nx, ny, pts, out=off())
+        # two diagonal stripes
+        for k in range(2):
+            a0 = g.uniform(-0.8, 0.2) * hw
+            wst = g.uniform(1.2, 3.2)
+            y0 = hh * g.uniform(0.3, 0.7)
+            pts = [(a0, -hh * 0.2), (a0 + wst, -hh * 0.2),
+                   (a0 + wst + hh * 0.5, y0), (a0 + hh * 0.5, y0)]
+            _vpoly_bm(lay(g.choice(accents)), cx0, cy0, cz, ux, uy, nx, ny, pts, out=off())
+        # painted border
+        t = 0.28
+        border = g.choice(accents)
+        rect(border, -hw, hw, hh - t, hh)
+        rect(border, -hw, hw, -hh, -hh + t)
+        rect(border, -hw, -hw + t, -hh, hh)
+        rect(border, hw - t, hw, -hh, hh)
+    else:
+        # --- faded ghost sign: pale board, coloured header, rows of "lettering"
+        rect(g.choice(("stucco_white", "paint_white", "stucco_cream")), -hw, hw, -hh, hh)
+        head = g.choice(("paint_red", "paint_blue", "paint_green", "paint_black"))
+        rect(head, -hw, hw, hh * 0.45, hh)
+        ink = g.choice(("paint_black", "paint_red", "paint_blue"))
+        for row in range(3):
+            y1 = hh * 0.30 - row * hh * 0.34
+            x = -hw * 0.82
+            while x < hw * 0.82 - 0.7:
+                bw = g.uniform(0.5, 2.4)
+                bw = min(bw, hw * 0.82 - x)
+                if g.random() < 0.82:
+                    rect(ink, x, x + bw, y1 - hh * 0.20, y1)
+                x += bw + g.uniform(0.25, 0.55)
+
+
+
 def _ring_bm(bm, cx, cy, cz, sx, sy, sz, t):
     """Hollow rectangular ring (parapet / cornice band) made of four boxes.
     The middle stays open so the roof deck underneath is visible; the old
@@ -657,9 +764,13 @@ def emit_building(name, rect, height, style, collection, R, base_z=BASE_Z,
     ribbon_h = st["win_h"] * jitter_h * R.uniform(0.55, 0.75)
     rhythm = R.choice(RHYTHMS)
 
+    mural_sets = {}
     for (face_i, (px, py, ux, uy, nx, ny, length)) in enumerate(_facades(rect)):
         rot = math.atan2(uy, ux)
         if face_i == blank_wall_face and length > 7.0:
+            if C.is_la():
+                _emit_mural(mural_sets, name, face_i, px, py, ux, uy, nx, ny,
+                            length, height, base_z)
             continue                           # blank party wall
         cols = max(1, int(length // (st["cols"] * jitter_cols)))
         win_w = st["win_w"] * jitter_w
@@ -764,7 +875,13 @@ def emit_building(name, rect, height, style, collection, R, base_z=BASE_Z,
     if len(bm_rail.faces):
         objs.append(_mesh(name + "_Railings", bm_rail, "metal_dark", collection))
     if len(bm_shop_bulk.faces):
-        objs.append(_mesh(name + "_ShopBulk", bm_shop_bulk, st["frame"], collection))
+        bulk_mat = st["frame"]
+        if C.is_la():
+            # LA stall risers are tile / brick / painted concrete, not black
+            # diamond plate. Chosen from the building name (not from R).
+            bulk_mat = ("stone_dark", "brick", "brick_dark", "concrete_panel",
+                        "stucco_terracotta")[_name_hash(name, 7) % 5]
+        objs.append(_mesh(name + "_ShopBulk", bm_shop_bulk, bulk_mat, collection))
     if len(bm_awning.faces):
         objs.append(_mesh(name + "_Awnings", bm_awning,
                           R.choice(["fabric_red", "fabric_green"]), collection))
@@ -783,8 +900,20 @@ def emit_building(name, rect, height, style, collection, R, base_z=BASE_Z,
                           "metal_shutter" if C.is_la() else "metal_galv", collection))
     else:
         bm_shutter.free()
+    for mmat, mbm in mural_sets.items():
+        if len(mbm.faces):
+            objs.append(_mesh("{}_Mural_{}".format(name, mmat), mbm, mmat, collection))
+        else:
+            mbm.free()
     if len(bm_sign.faces):
-        objs.append(_mesh(name + "_SignBand", bm_sign, "metal_dark", collection))
+        sign_mat = "metal_dark"
+        if C.is_la():
+            # LA fascia / sign bands are mostly light painted stucco; keep some
+            # dark ones (1 in 5) for variety.
+            sign_mat = ("stucco_white", "stucco_cream", "paint_white", "plaster",
+                        "stucco_butter", "metal_dark", "stucco_sage",
+                        "stucco_sky", "paint_white", "stucco_peach")[_name_hash(name, 13) % 10]
+        objs.append(_mesh(name + "_SignBand", bm_sign, sign_mat, collection))
     if len(bm_ac.faces):
         objs.append(_mesh(name + "_ACUnits", bm_ac, "metal_galv", collection))
     if len(bm_fire.faces):
