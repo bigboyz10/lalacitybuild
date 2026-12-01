@@ -30,6 +30,41 @@ TOD = {
 }
 
 
+# --weather overcast: a flat grey dome replaces the physical sky. Brightness is
+# scaled per time of day so a grey night is still a night. exposure_add lifts the
+# view because a dull sky carries far less light than a sunny one (about two
+# stops for day: measured mean luminance 0.25 at +0.9 vs 0.39 for the sunny frame,
+# ~0.35 at +2.0).
+OVERCAST = {
+    "day":    dict(k=1.00, tint=(1.00, 1.00, 1.00), sun=0.07, exposure_add=2.0),
+    "golden": dict(k=0.55, tint=(1.00, 0.90, 0.80), sun=0.10, exposure_add=1.4),
+    "night":  dict(k=0.05, tint=(0.80, 0.88, 1.00), sun=0.60, exposure_add=0.0),
+}
+
+
+def _overcast_sky(nt, bg, T):
+    """Flat cloud-deck sky: pale at the horizon, a touch darker overhead."""
+    O = OVERCAST[_tod()]
+    texc = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    rng_ = nt.nodes.new("ShaderNodeMapRange")
+    rng_.inputs["From Min"].default_value = 0.0
+    rng_.inputs["From Max"].default_value = 1.0
+    rng_.clamp = True
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    k = O["k"]
+    tr, tg, tb = O["tint"]
+    e = ramp.color_ramp.elements
+    e[0].position = 0.0
+    e[0].color = (0.80 * k * tr, 0.82 * k * tg, 0.84 * k * tb, 1.0)   # horizon
+    e[1].position = 1.0
+    e[1].color = (0.50 * k * tr, 0.53 * k * tg, 0.58 * k * tb, 1.0)   # zenith
+    nt.links.new(texc.outputs["Generated"], sep.inputs["Vector"])
+    nt.links.new(sep.outputs["Z"], rng_.inputs["Value"])
+    nt.links.new(rng_.outputs["Result"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], bg.inputs["Color"])
+
+
 def _tod():
     t = CONFIG.get("time")
     if not t:
@@ -119,7 +154,11 @@ def build_world():
             sky.sun_disc = False
         except Exception:
             pass
-    nt.links.new(sky.outputs[0], bg.inputs["Color"])
+    if C.is_overcast():
+        nt.nodes.remove(sky)
+        _overcast_sky(nt, bg, T)
+    else:
+        nt.links.new(sky.outputs[0], bg.inputs["Color"])
     bg.inputs["Strength"].default_value = T["bg"]
     nt.links.new(bg.outputs[0], out.inputs["Surface"])
 
@@ -149,6 +188,13 @@ def build_sun():
         ld.angle = math.radians(1.2)
     except Exception:
         pass
+    if C.is_overcast() and not T["lamps"]:
+        # sun behind cloud: weak and very soft, so shadows nearly vanish
+        ld.energy = T["sun"] * OVERCAST[_tod()]["sun"]
+        try:
+            ld.angle = math.radians(38.0)
+        except Exception:
+            pass
     ob = bpy.data.objects.new("Sun", ld)
     ob.rotation_euler = (math.radians(74.0 if T["lamps"] else 90.0 - T["elev"]), 0.0, math.radians(215.0))
     C.link_object(ob, C.col("CITY_Lighting"))
@@ -322,6 +368,8 @@ def build():
     C.set_color_management()
     try:
         sc.view_settings.exposure = TOD[_tod()]["exposure"]
+        if C.is_overcast():
+            sc.view_settings.exposure += OVERCAST[_tod()]["exposure_add"]
     except Exception:
         pass
     print("  street lamps: {}  lit windows: {}  steam plumes: {}".format(

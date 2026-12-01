@@ -44,6 +44,7 @@ PIPELINE = [
     ("animals",    "animals",          "build"),
     ("lighting",   "lighting",         "build"),
     ("enhance",    "enhance",          "build"),
+    ("weather",    "weather",          "build"),   # --weather wet|overcast (T-014)
 ]
 
 CRITIQUE = """

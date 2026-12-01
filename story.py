@@ -286,16 +286,20 @@ def build():
     bm_puddle = bmesh.new()
     edge_layer = bm_puddle.verts.layers.float.new(C.PUDDLE_ATTR)
     segs = C.get_asset("road_segments", [])
+    # --weather wet: several times as many puddles, and larger ones
+    wet = C.is_wet()
+    density = 3.4 if wet else 1.0
+    r_lo, r_hi = (0.6, 2.4) if wet else (0.4, 1.5)
     for s in segs:
         L = s["b"] - s["a"]
-        for i in range(int(L / 22.0 * detail)):
+        for i in range(int(L / 22.0 * detail * density)):
             along = s["a"] + R.uniform(1.0, max(1.2, L - 1.0))
             across = s["c"] + R.uniform(-s["w"] * 0.4, s["w"] * 0.4)
             if s["axis"] == "ns":
                 x, y = across, along
             else:
                 x, y = along, across
-            r = R.uniform(0.4, 1.5)
+            r = R.uniform(r_lo, r_hi)
             seg = 16
             zc = PUDDLE_Z
             hub = bm_puddle.verts.new((x, y, zc))
