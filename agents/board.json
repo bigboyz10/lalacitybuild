@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-01T21:51:46Z",
+  "updated": "2026-12-01T21:51:48Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -1080,9 +1080,9 @@
       ],
       "size": "M",
       "priority": 1,
-      "status": "claimed",
+      "status": "review",
       "owner": "agent-vm-696",
-      "lease_until": "2026-12-01T18:13:13Z",
+      "lease_until": null,
       "branch": "agent/agent-vm-696/t-031",
       "notes": [
         {
@@ -1094,6 +1094,11 @@
           "by": "agent-vm-696",
           "at": "2026-12-01T21:51:46Z",
           "text": "terrain.ground_z flush edge + damped LA hills; la_apron tone ramp; sprawl._far_suburbs (noise districts, scrub). regress la@240 passes; NYC ground_z identical."
+        },
+        {
+          "by": "agent-vm-696",
+          "at": "2026-12-01T21:51:48Z",
+          "text": "landed on main: size 320 build clean (120 far cells / 629 houses), aerial verified"
         }
       ]
     },
