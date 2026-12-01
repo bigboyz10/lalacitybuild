@@ -370,8 +370,20 @@ def _prototype(fn, tier=0):
         try:
             meshes = RC.prototype_meshes(ent, tier)
         except Exception as e:                      # never break the city build
-            print("[real_cars] {} failed ({}), using procedural sedan".format(ent["name"], e))
-            meshes = _prototype(KINDS[0][2])
+            # Owner rule: no low-poly procedural cars in the city. If one real
+            # model fails to import, borrow a different REAL model instead.
+            print("[real_cars] {} failed ({}), swapping in another real model".format(ent["name"], e))
+            meshes = None
+            for alt in RC.models():
+                if alt.real_entry["name"] == ent["name"] or alt.real_entry["weight"] <= 0:
+                    continue
+                try:
+                    meshes = RC.prototype_meshes(alt.real_entry, tier)
+                    break
+                except Exception:
+                    continue
+            if meshes is None:                      # no real model loads at all
+                meshes = _prototype(KINDS[0][2])
         _PROTO[key] = (fn, meshes)
         return meshes
     meshes = []
