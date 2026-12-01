@@ -136,3 +136,7 @@ Known gap: strip malls only appear in LA *midtown* blocks, so small test maps
   they read as paint, not felt. Mural chance 88%. Note: a blank party wall often
   faces the neighbouring building, so many murals are hidden by design; the ones
   on open lots / strip-mall ends show.
+- (agent-vm-791) `roofs._la_roof_equipment`: LA flat roofs >= 260 m2 get equipment
+  scaled with AREA (rows of rooftop units, skylight runs, hatches, vents, membrane
+  seams), merged into a few meshes per building, own RNG (R untouched). CITY_Roofs
+  ~11k -> ~34k tris at size 480. `master.CRITIQUE` refreshed (cars + roofs closed).

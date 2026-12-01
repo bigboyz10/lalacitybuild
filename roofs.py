@@ -6,6 +6,7 @@ import bpy
 import bmesh
 import math
 import os
+import random
 import sys
 
 _HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
@@ -14,11 +15,108 @@ if _HERE not in sys.path:
 
 import core as C
 from core import CONFIG, U, rng, add_box, add_cylinder, add_plane, add_rock
-from buildings_core import BASE_Z, STYLES
+from buildings_core import BASE_Z, STYLES, _box_bm, _mesh
 
 
 def _roof_z(b):
     return BASE_Z + b["height"]
+
+
+def _la_roof_equipment(b, deck_mat, z, x0, y0, x1, y1, collection):
+    """LA flat roofs: equipment scaled with roof AREA (a 60 x 40 m warehouse roof
+    used to get the same 1-3 units as a corner shop). Rooftop units in rows,
+    skylight runs, hatches, vents and membrane seams, merged into a few meshes
+    per building. Own random generator seeded from the name, so the shared
+    stream R (and every existing layout) is untouched."""
+    w, h = x1 - x0, y1 - y0
+    area = w * h
+    if area < 260.0 or w < 9.0 or h < 9.0:
+        return
+    g = random.Random(sum(ord(ch) * (i + 5) for i, ch in enumerate(b["name"])))
+    sets = {}
+
+    def bm_for(mat):
+        bm = sets.get(mat)
+        if bm is None:
+            bm = sets[mat] = bmesh.new()
+        return bm
+
+    def free(x, y, pad=1.2):
+        # keep clear of the bulkhead corner and the roof edge
+        if x < x0 + 2.2 or x > x1 - 2.2 or y < y0 + 2.2 or y > y1 - 2.2:
+            return False
+        return not (x < x0 + 7.0 and y < y0 + 6.5)
+
+    long_x = w >= h
+    L0, L1 = (x0, x1) if long_x else (y0, y1)
+    S0, S1 = (y0, y1) if long_x else (x0, x1)
+    short = S1 - S0
+
+    # --- membrane / metal-deck seams across the short axis -------------------
+    seam_mat = "trim_white" if deck_mat in ("gravel", "asphalt_patch") else "asphalt_patch"
+    seam = bm_for(seam_mat)
+    pitch = 3.4
+    k = 1
+    while L0 + k * pitch < L1 - 1.2 and k < 60:
+        a = L0 + k * pitch
+        if long_x:
+            _box_bm(seam, a, (y0 + y1) * 0.5, z + 0.03, 0.05, short - 1.2, 0.012)
+        else:
+            _box_bm(seam, (x0 + x1) * 0.5, a, z + 0.03, short - 1.2, 0.05, 0.012)
+        k += 1
+
+    # --- rooftop units in rows ----------------------------------------------
+    n_rows = max(1, min(3, int(short / 14.0)))
+    n_budget = min(30, int(area / 190.0))
+    placed = 0
+    for r in range(n_rows):
+        s_pos = S0 + short * (r + 1) / (n_rows + 1) + g.uniform(-1.0, 1.0)
+        a = L0 + g.uniform(3.5, 6.5)
+        while a < L1 - 3.5 and placed < n_budget:
+            ux, uy = (a, s_pos) if long_x else (s_pos, a)
+            uw, ud, uh = g.uniform(2.2, 3.6), g.uniform(1.5, 2.2), g.uniform(0.95, 1.4)
+            if free(ux, uy) and g.random() < 0.85:
+                rot = 0.0 if long_x else math.pi * 0.5
+                _box_bm(bm_for("metal_shutter"), ux, uy, z + 0.15 + uh * 0.5, uw, ud, uh, rot)
+                _box_bm(bm_for("metal_dark"), ux, uy, z + 0.08, uw + 0.1, ud + 0.1, 0.16, rot)
+                _box_bm(bm_for("metal_dark"), ux + (0.0 if long_x else 0.0), uy,
+                        z + 0.15 + uh + 0.04, 0.95, 0.95, 0.08, rot)
+                placed += 1
+            a += g.uniform(5.5, 9.0)
+
+    # --- skylight runs -------------------------------------------------------
+    n_sky = min(18, int(area / 240.0))
+    if n_sky:
+        s_pos = S0 + short * g.uniform(0.3, 0.7)
+        a = L0 + g.uniform(6.0, 10.0)
+        for i in range(n_sky):
+            sx, sy = (a, s_pos) if long_x else (s_pos, a)
+            if free(sx, sy):
+                _box_bm(bm_for("metal_galv"), sx, sy, z + 0.2, 2.0, 2.0, 0.36)
+                _box_bm(bm_for("glass_dirty"), sx, sy, z + 0.40, 1.75, 1.75, 0.04)
+            a += g.uniform(3.2, 4.6)
+            if a > L1 - 3.0:
+                a = L0 + g.uniform(6.0, 10.0)
+                s_pos = S0 + short * g.uniform(0.2, 0.8)
+
+    # --- roof hatches + extra vents -----------------------------------------
+    for i in range(g.randint(1, 2)):
+        hx, hy = g.uniform(x0 + 3, x1 - 3), g.uniform(y0 + 3, y1 - 3)
+        if free(hx, hy):
+            _box_bm(bm_for("metal_shutter"), hx, hy, z + 0.22, 1.0, 1.0, 0.45)
+            _box_bm(bm_for("metal_dark"), hx, hy, z + 0.46, 1.1, 1.1, 0.04)
+    for i in range(3 + min(7, int(area / 400.0))):
+        vx, vy = g.uniform(x0 + 2.5, x1 - 2.5), g.uniform(y0 + 2.5, y1 - 2.5)
+        if free(vx, vy):
+            vh = g.uniform(0.7, 1.5)
+            _box_bm(bm_for("metal_galv"), vx, vy, z + vh * 0.5, 0.28, 0.28, vh)
+            _box_bm(bm_for("metal_dark"), vx, vy, z + vh + 0.04, 0.4, 0.4, 0.07)
+
+    for mat, bm in sets.items():
+        if len(bm.faces):
+            _mesh("{}_RoofX_{}".format(b["name"], mat), bm, mat, collection)
+        else:
+            bm.free()
 
 
 def build():
@@ -185,6 +283,9 @@ def build():
                 add_plane("{}_HelipadMark{}".format(b["name"], k), (sx, sy),
                           loc=(cx + ox, cy + oy, z + 0.10),
                           mat="paint_white", collection=collection)
+
+        if C.is_la():
+            _la_roof_equipment(b, deck_mat, z, x0, y0, x1, y1, collection)
 
     print("  roofs: {}  hvac: {}  tanks: {}  antennas: {}  solar: {}  hatches: {}".format(
         len(buildings), n_hvac, n_tank, n_ant, n_solar, n_hatch))

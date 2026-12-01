@@ -64,24 +64,29 @@ CRITIQUE = """
                         photoscanned grass, weeds and ferns (assets_models).
    x People          -- proportioned figures in five poses (people).
    x Animals         -- birds, dogs, pigeons and rats (animals).
+   x Street cars     -- 106 real car models (supercar3d + pedrosoandre repos),
+                        slimmed to Draco+WebP and published on the data-only
+                        `cars-pack` branch; `python3 tools/fetch_cars.py`
+                        restores them on any clone. Procedural cars are only a
+                        fallback when no real model loads (agent-vm-791).
+   x Roofs / shopfronts -- cornice was a solid white lid over every roof and the
+                        shopfront "frame" a solid black slab over the glass;
+                        both are now real rings / frames. LA roofs vary in
+                        colour and carry area-scaled equipment (roofs.py),
+                        blank walls get murals, base bands and joints.
 
- STILL OPEN  (refreshed from fresh Cycles stills, T-020):
- 1. Street cars are low-poly procedural boxes with a noisy texture. The real
-    car pack is not in the repo (assets/lib/cars has cars.json but no .glb;
-    tools/fetch_cars.py needs a published release), so every clone falls back.
- 2. Windows are glass over a dark backing, but the wall mass is a solid box, so
-    the recessed room volumes (T-004/T-013 parallax) stay buried: windows have
-    no real depth, and street-level shopfront glass is still a black void (a
-    lit backdrop between wall and glass was tried and only reached 3 bays,
-    because most storefronts are not built by emit_shopfront). Fixing both
-    properly needs the ground floor modelled as a shell with real openings.
- 3. sprawl.py now fills the strip between the LA River and the airport with
+ STILL OPEN  (refreshed from fresh Cycles stills, T-020 / agent-vm-791):
+ 1. Windows above the ground floor are glass over a dark backing, but the wall
+    mass is a solid box, so the recessed room volumes (T-004/T-013 parallax)
+    stay buried: upper-floor windows have no real depth. Fixing it properly
+    needs the facade modelled as a shell with real openings.
+ 2. sprawl.py now fills the strip between the LA River and the airport with
     houses, but that strip is small (~37 houses at size 320). Past it the plate
     is still bare dusty ground: no scrub, lots, fences or distant suburbs, and
     the terrain edge shows as a hard line in high aerials.
- 4. Highway: ramps are single-lane, gantry legends are text only (no route
+ 3. Highway: ramps are single-lane, gantry legends are text only (no route
     shields) and the deck stops dead at both ends with no continuation.
- 5. Traffic is one frozen instant. Cars queue at reds and keep lanes, but
+ 4. Traffic is one frozen instant. Cars queue at reds and keep lanes, but
     nothing is animated and ramp merges have no gap acceptance.
 ==============================================================================
 """
