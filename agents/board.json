@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-01T21:58:37Z",
+  "updated": "2026-12-01T21:58:39Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -1111,9 +1111,9 @@
       ],
       "size": "M",
       "priority": 1,
-      "status": "claimed",
+      "status": "review",
       "owner": "agent-vm-696",
-      "lease_until": "2026-12-01T22:36:53Z",
+      "lease_until": null,
       "branch": "agent/agent-vm-696/t-032",
       "notes": [
         {
@@ -1125,6 +1125,11 @@
           "by": "agent-vm-696",
           "at": "2026-12-01T21:58:37Z",
           "text": "RAMP_W 10 + _dashes divider; _build_runout both ends; _route_shield on gantries; traffic lane offset. regress la+nyc pass."
+        },
+        {
+          "by": "agent-vm-696",
+          "at": "2026-12-01T21:58:39Z",
+          "text": "landed on main: size 320 clean, gantry + ramp + run-out renders verified"
         }
       ]
     },
