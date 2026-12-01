@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-01T07:30:09Z",
+  "updated": "2026-12-01T17:28:11Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -1060,6 +1060,55 @@
         }
       ],
       "depends_on": []
+    },
+    {
+      "id": "T-031",
+      "title": "Ground beyond the sprawl: scrub, lots, fences, distant suburbs, and a soft terrain edge (critique 2)",
+      "detail": "Past sprawl.py's strip the plate is bare dusty ground and the terrain edge shows as a hard line in high aerials. Add scatter (scrub, lots, fences, far low-rise suburbs) and blend the edge into the apron/haze. LA look only.",
+      "area": [
+        "terrain.py",
+        "sprawl.py",
+        "la_style.py"
+      ],
+      "size": "M",
+      "priority": 1,
+      "status": "todo",
+      "owner": null,
+      "lease_until": null,
+      "branch": "main",
+      "notes": []
+    },
+    {
+      "id": "T-032",
+      "title": "Highway: multi-lane ramps, route shields on gantries, deck continuation at both ends (critique 3)",
+      "detail": "Ramps are single-lane, gantry legends are text only, and the deck stops dead at both ends. Add a second ramp lane, route-shield plates, and a continuation (taper/ramp-down or run-out) so the deck does not end in mid-air.",
+      "area": [
+        "terrain.py"
+      ],
+      "size": "M",
+      "priority": 1,
+      "status": "todo",
+      "owner": null,
+      "lease_until": null,
+      "branch": "main",
+      "notes": []
+    },
+    {
+      "id": "T-033",
+      "title": "Upper-floor window depth: real openings in the facade shell (critique 1)",
+      "detail": "Upper-floor windows are glass over a dark backing but the wall mass is a solid box, so the recessed room volumes from T-004/T-013 stay buried. Model the facade as a shell with real openings so the reveals and interiors show.",
+      "area": [
+        "buildings_core.py",
+        "buildings_types.py",
+        "facade_detail.py"
+      ],
+      "size": "L",
+      "priority": 1,
+      "status": "todo",
+      "owner": null,
+      "lease_until": null,
+      "branch": "main",
+      "notes": []
     }
   ],
   "done": [
