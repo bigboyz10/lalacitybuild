@@ -125,5 +125,8 @@ Known gap: strip malls only appear in LA *midtown* blocks, so small test maps
 - `core.py`: new `metal_shutter` material (light, low metallic) for LA closed
   roll-down shutters; was black galvanised.
 - Not run: `tools/regress.py` (cars push tri counts past the old band: T-019).
-- Release `cars-v1` still has to be published by whoever can upload assets;
-  until then `python3 tools/fetch_cars.py` reports no release.
+- Car pack delivery: `python3 tools/fetch_cars.py` now works on any clone. The
+  zip lives on the data-only `cars-pack` branch (raw.githubusercontent.com,
+  sha256 checked); the script falls back to it when release `cars-v1` has no
+  zip or the API is rate-limited. (The sandbox could not reach
+  uploads.github.com, so the release itself has no asset attached.)

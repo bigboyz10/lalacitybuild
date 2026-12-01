@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Restore the real-car model pack (T-019).
 
-    python3 tools/fetch_cars.py                 # cars_pack.zip from release cars-v1
+    python3 tools/fetch_cars.py                 # release cars-v1, else the cars-pack branch
     python3 tools/fetch_cars.py --list          # what the release carries
     python3 tools/fetch_cars.py --url URL       # any zip with the same layout
     python3 tools/fetch_cars.py --force         # re-download over existing files
@@ -10,7 +10,10 @@ Why this exists: assets/lib/cars/cars.json listed 106 models while the folder
 held zero .glb, because .gitignore ignores *.glb and the un-ignore rule only
 covers assets/lib/*.glb, not the cars/ subfolder. Every clone therefore built
 procedural cars while the manifest claimed a photoreal fleet. The binaries are
-too big for git (106 models), so they ship as a release asset like city.blend.
+too big for main's history (106 models), so they ship outside it: as a release
+asset when one is attached, and always from the data-only `cars-pack` branch
+(raw.githubusercontent.com), which is the fallback when the release has no zip
+or the GitHub API is rate-limited.
 
 No third-party modules; works on a bare python3.
 """
@@ -20,6 +23,7 @@ REPO = "bigboyz10/lalacitybuild"
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEST = os.path.normpath(os.path.join(HERE, "..", "assets", "lib", "cars"))
 KEEP = (".glb", ".json", ".md")
+BRANCH_BASE = "https://raw.githubusercontent.com/%s/cars-pack/" % REPO
 
 
 def _get(url, timeout=120):
@@ -45,23 +49,23 @@ def main():
 
     url, sha_url = a.url, None
     if not url:
+        assets = {}
         try:
             rel = release(a.tag)
+            assets = {x["name"]: x["browser_download_url"] for x in rel.get("assets", [])}
         except Exception as e:
-            print("[fetch_cars] no release '%s' yet (%s)." % (a.tag, e))
-            print("[fetch_cars] whoever holds the models: python3 tools/pack_cars.py,")
-            print("             then publish dist/cars_pack.zip as release '%s'." % a.tag)
-            return 2
-        assets = {x["name"]: x["browser_download_url"] for x in rel.get("assets", [])}
+            print("[fetch_cars] release '%s' lookup failed (%s)." % (a.tag, e))
         if a.list:
             for n, u in assets.items():
                 print("  %-24s %s" % (n, u))
+            print("  %-24s %s" % ("cars_pack.zip (fallback)", BRANCH_BASE + "cars_pack.zip"))
             return 0
         url = assets.get("cars_pack.zip")
         sha_url = assets.get("cars_pack.sha256")
         if not url:
-            print("[fetch_cars] release '%s' has no cars_pack.zip" % a.tag)
-            return 2
+            print("[fetch_cars] using the cars-pack branch instead.")
+            url = BRANCH_BASE + "cars_pack.zip"
+            sha_url = BRANCH_BASE + "cars_pack.sha256"
 
     print("[fetch_cars] downloading", url)
     blob = _get(url)
