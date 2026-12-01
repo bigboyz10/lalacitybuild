@@ -28,7 +28,7 @@ if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
 import core as C
-from core import CONFIG, rng, plan_city
+from core import CONFIG, rng, plan_city, fbm
 from terrain import ground_z, MARGIN
 
 ROAD_W = 8.0            # local street carriageway
@@ -264,6 +264,111 @@ def _street_ribbons(M, plan, half, sgn, x_in, x_out, blvd_from):
     return streets_y, [x * sgn for x in xs], arterials
 
 
+SUB_FAR = 520.0          # distant suburbs reach this far past the plate edge
+CELL_X, CELL_Y = 62.0, 52.0
+SUB_MAX_CELLS = 1800
+
+
+def _free(x, y, half, reach, hy):
+    """True where nothing else is built: clear of the core, the highway and its ramps,
+    the two sprawl strips + river, the west airport, and the ocean side."""
+    if y < -half - 20.0:
+        return False
+    ax = abs(x)
+    if ax <= half + 14.0 and y <= hy + 70.0:                 # core + highway corridor
+        return False
+    if abs(y - hy) < 70.0 and ax < half + 160.0:             # highway deck and ramps
+        return False
+    if x > 0 and x < half + reach + 28.0 and y <= hy + 70.0:  # east sprawl + LA River
+        return False
+    if x < 0 and ax < half + 152.0 and abs(y) < max(320.0, hy + 70.0):   # west sprawl + airport
+        return False
+    return True
+
+
+def _scrub(M, R, x, y, g):
+    """A low dry shrub: squashed 20-face icosphere."""
+    r = R.uniform(0.8, 1.7)
+    bm = M.bm(R.choice(("grass_dry", "grass_dry", "foliage_dark")))
+    ico = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=r)
+    zc = g + r * 0.35
+    for v in ico["verts"]:
+        v.co.x += x
+        v.co.y += y
+        v.co.z = v.co.z * 0.55 + zc
+
+
+def _far_suburbs(M, plan, half, reach):
+    """T-031: past the two sprawl strips the plate was bare dust and the high aerials
+    showed a hard terrain edge. Tile every free cell out to SUB_FAR past the plate with a
+    thinning lattice of cheap low-rise lots (streets + hip-roof houses + the odd tree),
+    and let the cells that miss the roll go to scrub. Density falls off with distance,
+    so it reads as a suburb dissolving into the haze rather than a cut-off block."""
+    hy = plan["highway_y"]
+    R = rng("sprawl_far")
+    ext = half + 170.0                       # terrain.MARGIN
+    reach_out = ext + SUB_FAR
+    detail = 1.0 if CONFIG["quality"] == "high" else 0.7
+    i0, i1 = int(-reach_out // CELL_X) - 1, int(reach_out // CELL_X) + 1
+    j0, j1 = int((-half - 20.0) // CELL_Y) - 1, int((half + 170.0 + SUB_FAR) // CELL_Y) + 1
+    cells = []
+    for j in range(j0, j1 + 1):
+        for i in range(i0, i1 + 1):
+            x0, y0 = i * CELL_X, j * CELL_Y
+            pts = ((x0, y0), (x0 + CELL_X, y0), (x0, y0 + CELL_Y), (x0 + CELL_X, y0 + CELL_Y),
+                   (x0 + CELL_X * 0.5, y0 + CELL_Y * 0.5))
+            if not all(_free(px, py, half, reach, hy) for px, py in pts):
+                continue
+            cx, cy = x0 + CELL_X * 0.5, y0 + CELL_Y * 0.5
+            e = max(abs(cx) - half, cy - half)
+            if e < 20.0 or e > reach_out - half + 40.0:
+                continue
+            cells.append((e, x0, y0))
+    cells.sort()                              # nearest first, so the cap trims the far fringe
+    cells = cells[:SUB_MAX_CELLS]
+    houses = trees = shrubs = n_cells = 0
+    for (e, x0, y0) in cells:
+        fall = max(0.0, 1.0 - max(0.0, e - 110.0) / (SUB_FAR + 170.0 - 110.0))
+        cx, cy = x0 + CELL_X * 0.5, y0 + CELL_Y * 0.5
+        # neighbourhood patches (~220 m) thinned by distance, with a finer noise for gaps,
+        # so the suburb forms contiguous districts instead of scattered single cells
+        n_big = fbm(cx * 0.0045 + 3.0, cy * 0.0045, 3, 41)
+        n_small = fbm(cx * 0.02, cy * 0.02, 2, 77)
+        score = 1.15 * (fall ** 0.8) + (n_big - 0.5) * 0.9
+        if score <= (0.45 + 0.35 * n_small) / detail ** 0.5:   # an empty lot / field: scrub instead
+            for _ in range(R.randint(3, 7)):
+                sx, sy = R.uniform(x0 + 4, x0 + CELL_X - 4), R.uniform(y0 + 4, y0 + CELL_Y - 4)
+                _scrub(M, R, sx, sy, ground_z(sx, sy, half))
+                shrubs += 1
+            continue
+        n_cells += 1
+        gz = ground_z(cx, cy, half)
+        asp = M.bm("asphalt")                 # one E-W and one N-S street per cell
+        _quad(asp, (x0, y0 - 4.0, gz + 0.04), (x0 + CELL_X, y0 - 4.0, gz + 0.04),
+              (x0 + CELL_X, y0 + 4.0, gz + 0.04), (x0, y0 + 4.0, gz + 0.04))
+        _quad(asp, (x0 - 4.0, y0, gz + 0.04), (x0 + 4.0, y0, gz + 0.04),
+              (x0 + 4.0, y0 + CELL_Y, gz + 0.04), (x0 - 4.0, y0 + CELL_Y, gz + 0.04))
+        lot_w = (CELL_X - 8.0 - 3.2) / 3.0
+        for row in (0, 1):
+            ly = y0 + 4.0 + 1.6 + 10.0 + row * (CELL_Y - 8.0 - 3.2 - 20.0)
+            for k in range(3):
+                if R.random() > 0.9:
+                    continue
+                lx = x0 + 4.0 + 1.6 + (k + 0.5) * lot_w
+                hw, hd = R.uniform(9.5, 11.5), R.uniform(7.5, 9.0)
+                hz = R.uniform(3.0, 3.6)
+                g = ground_z(lx, ly, half)
+                _box(M.bm(R.choice(WALLS)), lx, ly, g - 0.1, g + hz, hw, hd)
+                _hip_roof(M.bm(R.choice(ROOFS)), lx, ly, g + hz, hw, hd)
+                houses += 1
+                if R.random() < 0.30 * detail:
+                    _round_tree(M, R, lx + R.uniform(-4, 4), ly + (-1 if row == 0 else 1) * 8.0, g)
+                    trees += 1
+    print("  far suburbs: {} cells, {} houses, {} trees, {} scrub clumps".format(
+        n_cells, houses, trees, shrubs))
+    return houses
+
+
 def build():
     if not C.is_la():
         print("  sprawl: skipped (LA look only)")
@@ -356,6 +461,8 @@ def build():
                             palms += 1
                         if V is not None and drv is not None and Rc.random() < 0.55 * detail:
                             car_slots.append((drv[0], drv[1], front_dir, g))
+
+    _far_suburbs(M, plan, half, reach)
 
     objs = M.emit("Sprawl", collection)
 

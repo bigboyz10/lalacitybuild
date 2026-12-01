@@ -287,7 +287,7 @@ def build_palms(R, plan):
 # -----------------------------------------------------------------------------
 # backdrop: mountains + apron
 # -----------------------------------------------------------------------------
-def _apron_material():
+def _apron_material(near_r=330.0):
     """Ground for the 16 km apron. The shared la_ground material samples image
     textures in world space; over a plane this large those tile thousands of
     times and Cycles (no mip-mapping) aliases them into hard stripes toward the
@@ -333,7 +333,24 @@ def _apron_material():
     e = cr.elements.new(0.52)
     e.color = (0.175, 0.135, 0.082, 1.0)
     nt.links.new(mix2.outputs["Color"], ramp.inputs["Fac"])
-    nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+    # T-031: the apron read ~20% paler than the plate it surrounds, so the seam showed as a
+    # tonal step. Match the plate tone at its edge, then ease to the full tone with distance.
+    ln = nt.nodes.new("ShaderNodeVectorMath")
+    ln.operation = "LENGTH"
+    nt.links.new(coord.outputs["Object"], ln.inputs[0])
+    mr = nt.nodes.new("ShaderNodeMapRange")
+    mr.clamp = True
+    mr.inputs["From Min"].default_value = near_r
+    mr.inputs["From Max"].default_value = near_r + 1800.0
+    mr.inputs["To Min"].default_value = 0.78
+    mr.inputs["To Max"].default_value = 1.0
+    nt.links.new(ln.outputs["Value"], mr.inputs["Value"])
+    tone = nt.nodes.new("ShaderNodeMixRGB")
+    tone.blend_type = "MULTIPLY"
+    tone.inputs["Fac"].default_value = 1.0
+    nt.links.new(ramp.outputs["Color"], tone.inputs["Color1"])
+    nt.links.new(mr.outputs["Result"], tone.inputs["Color2"])
+    nt.links.new(tone.outputs["Color"], bsdf.inputs["Base Color"])
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
     return mat
 
@@ -431,7 +448,7 @@ def build_backdrop(R, plan):
     apron = _finish("LA_Apron", bm2, "la_ground", col)
     if apron is not None:                    # T-030: see _apron_material
         apron.data.materials.clear()
-        apron.data.materials.append(_apron_material())
+        apron.data.materials.append(_apron_material(half + 170.0))
     print("  backdrop: mountain ring r={:.0f}-{:.0f} m".format(r_in, r_in + depth))
 
 

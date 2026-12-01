@@ -147,3 +147,19 @@ Known gap: strip malls only appear in LA *midtown* blocks, so small test maps
   row (BT.townhouse, own RNG) and a dry lawn. Both use their own RNG streams
   (`la_lots`, `la_resfill`); R untouched. Size 480: 2 lots / 325 cars, 2 rows;
   scene ~13.5M tris (CITY_Vehicles ~3M of it). Watch render weight.
+
+## 2026-12-01 — T-031 ground beyond the sprawl (agent-vm-696)
+
+- `terrain.ground_z` (LA only; NYC verified identical on 4000 random points): hills damped
+  to 30% (the LA basin is flat, the old 5-14 m rise read as a cliff) and the last 80 m of
+  plate ease down onto the apron plane (`APRON_Z`), so the seam is flush instead of a step.
+- `la_style._apron_material(near_r)`: apron is multiplied to ~78% tone at the plate edge and
+  eases back to full by +1.8 km, so the plate/apron seam stops showing as a tonal step.
+  Material is still purely procedural (T-030 untouched).
+- `sprawl._far_suburbs`: every free cell out to 520 m past the plate gets streets + hip-roof
+  houses + the odd tree, in noise-driven districts that thin with distance; cells that miss
+  go to dry scrub. Keeps clear of core, highway + ramps, both sprawl strips, river, airport,
+  ocean side. Own rng stream (`sprawl_far`). Size 320: 120 cells / 629 houses / 1.6k scrub.
+- Still open on this front: a faint tone mismatch on the north seam, and scrub is only
+  readable from the street cameras (invisible at aerial distance).
+- Next from me: T-032 (highway ramps/shields/continuation), then T-033 (facade depth).

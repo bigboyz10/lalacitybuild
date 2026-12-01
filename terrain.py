@@ -24,19 +24,34 @@ MARGIN = 170.0
 # Terrain height field. Flat and true inside the built area, rolling outside,
 # dropping into the river on the south side.
 # -----------------------------------------------------------------------------
+APRON_Z = 0.15 - 0.62 + 0.015     # LA_Apron plane (buildings_core.BASE_Z - 0.62) + 1.5 cm
+EDGE_FADE = 80.0                  # LA: the last 80 m of plate ease down onto the apron
+
+
 def ground_z(x, y, half):
     if y < -half:
         t = min(1.0, (-half - y) / 45.0)
-        return -2.4 * t * t
-    dx = max(0.0, abs(x) - half)
-    dy = max(0.0, y - half)
-    d = math.hypot(dx, dy)
-    if d <= 0.0:
-        return 0.0
-    t = min(1.0, d / 150.0)
-    hills = fbm(x * 0.011, y * 0.011, 4, 7) * 2.2
-    ridge = fbm(x * 0.004 + 10.0, y * 0.004, 3, 19) * 9.0
-    return (t * t) * (5.0 + ridge) + hills * t
+        z = -2.4 * t * t
+        dx = max(0.0, abs(x) - half)
+        dy = 0.0
+    else:
+        dx = max(0.0, abs(x) - half)
+        dy = max(0.0, y - half)
+        d = math.hypot(dx, dy)
+        if d <= 0.0:
+            return 0.0
+        t = min(1.0, d / 150.0)
+        hills = fbm(x * 0.011, y * 0.011, 4, 7) * 2.2
+        ridge = fbm(x * 0.004 + 10.0, y * 0.004, 3, 19) * 9.0
+        z = (t * t) * (5.0 + ridge) + hills * t
+        if C.is_la():
+            z *= 0.30             # the LA basin is nearly flat; rolling 5-14 m hills read as a cliff
+    if C.is_la():
+        # T-031: meet the 16 km LA_Apron plane flush instead of ending in a step
+        e = max(dx, dy)
+        f = _smooth((e - (MARGIN - EDGE_FADE)) / EDGE_FADE)
+        z = z * (1.0 - f) + APRON_Z * f
+    return z
 
 
 # -----------------------------------------------------------------------------
