@@ -71,7 +71,10 @@ CRITIQUE = """
     tools/fetch_cars.py needs a published release), so every clone falls back.
  2. Windows are glass over a dark backing, but the wall mass is a solid box, so
     the recessed room volumes (T-004/T-013 parallax) stay buried: windows have
-    no real depth. A panelised wall with true openings would fix it.
+    no real depth, and street-level shopfront glass is still a black void (a
+    lit backdrop between wall and glass was tried and only reached 3 bays,
+    because most storefronts are not built by emit_shopfront). Fixing both
+    properly needs the ground floor modelled as a shell with real openings.
  3. sprawl.py now fills the strip between the LA River and the airport with
     houses, but that strip is small (~37 houses at size 320). Past it the plate
     is still bare dusty ground: no scrub, lots, fences or distant suburbs, and
