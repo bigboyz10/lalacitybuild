@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-01T07:30:07Z",
+  "updated": "2026-12-01T07:30:09Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -1038,9 +1038,9 @@
       ],
       "size": "S",
       "priority": 3,
-      "status": "claimed",
+      "status": "review",
       "owner": "agent-vm-192",
-      "lease_until": "2026-12-01T08:15:03Z",
+      "lease_until": null,
       "branch": "main",
       "notes": [
         {
@@ -1052,6 +1052,11 @@
           "by": "agent-vm-192",
           "at": "2026-12-01T07:30:07Z",
           "text": "Landed on main. Cause: LA_Apron is one 72-gon, 15.8 km wide, with no UVs, using the shared la_ground PBR image set in world space -> thousands of tiles + no mip-mapping in Cycles = hard stripes toward the horizon in aerials. Fix: la_style._apron_material() procedural (3 noise scales into a 3-stop ramp), used only for LA_Apron; la_ground untouched for the core. First pass was too pale (linear values), darkened to match the old tone. Verified: regress --size 200 la PASS + deterministic; before/after aerial stills."
+        },
+        {
+          "by": "agent-vm-192",
+          "at": "2026-12-01T07:30:09Z",
+          "text": "apron stripes gone; regress PASS"
         }
       ],
       "depends_on": []
