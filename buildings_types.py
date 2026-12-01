@@ -16,8 +16,10 @@ import core as C
 from core import CONFIG, U, rng, add_box, add_plane, add_cylinder, plan_city
 import buildings_core as BC
 from buildings_core import emit_building, STYLES, pick_style, BASE_Z, FLOOR_H, GROUND_H
+import building_detail as BD
 
 SW = 3.20
+LA_HOUSE_GH = 3.1          # storey height of an LA house (GROUND_H is the 4.2 m commercial one)
 SIDEWALK = SW
 
 
@@ -112,6 +114,55 @@ def _row(rect, n, depth, side="S"):
 # -----------------------------------------------------------------------------
 # type builders
 # -----------------------------------------------------------------------------
+def _la_house(name, lot, R, collection, detail, floors, style):
+    """An LA bungalow / two-storey stucco house on its own lot (T-029 buildings
+    realism): side yards and a front yard, a hip or gable tile roof with eaves
+    (or, for a minority, a flat stucco box), a real front door and stoop, muntined
+    windows, optional shutters, a dry lawn, a front walk and foundation shrubs.
+
+    Every choice here, including the draws inside emit_building (window blinds,
+    AC units, stairs), comes from BD.pos_rng(lot centre), never from the shared R.
+    A house takes nothing from R, so adding a window or a shutter to a house can
+    never reshuffle the buildings (or the downtown tower) placed after it.
+    """
+    lx0, ly0, lx1, ly1 = lot
+    lw, ld = lx1 - lx0, ly1 - ly0
+    lcx, lcy = (lx0 + lx1) * 0.5, (ly0 + ly1) * 0.5
+    hh = BD.pos_rng(lcx, lcy, 0.0, salt=3)
+
+    # setbacks: equal side yards keep the door on the lot centre, in line with
+    # the gate la_style cuts into the front fence
+    side = min(hh.uniform(1.0, 2.2), max(0.0, (lw - 5.4) * 0.5))
+    front = min(hh.uniform(2.8, 5.0), max(0.0, ld - 7.0))
+    rear = min(hh.uniform(0.8, 2.0), max(0.0, ld - front - 6.0))
+    brect = (lx0 + side, ly0 + front, lx1 - side, ly1 - rear)
+    bw, bd = brect[2] - brect[0], brect[3] - brect[1]
+
+    height = floors * LA_HOUSE_GH + 0.45
+    kind, axis = BD.choose_roof(hh, bw, bd)
+    if bw < 4.5 or bd < 5.0:
+        kind, axis = "flat", None            # too small for a roof worth framing
+
+    dress = BD.Dress(lcx, lcy, muntin_mat=STYLES[style]["frame"])
+    Rh = BD.pos_rng(lcx, lcy, 0.0, salt=5)         # private stream for emit_building
+    res = emit_building(name, brect, height, style, collection, Rh, detail=detail,
+                        ground_floor=True, ground_h=LA_HOUSE_GH, dress=dress,
+                        parapet=(kind == "flat"))
+    if res is None:
+        return None
+    roof = BD.pitched_roof(name, brect, BASE_Z + height, STYLES[style]["wall"],
+                           kind, axis, collection, hh)
+    yard = BD.yard(name, lot, brect, collection, hh)
+    if yard is not None:
+        res["objects"].append(yard)
+    if roof is not None:
+        if roof.get("object") is not None:
+            res["objects"].append(roof["object"])
+        res["roof"] = roof                   # roofs.py keeps flat-roof clutter off it
+    res["lot"] = lot                         # la_style fences stand on the lot line
+    return res
+
+
 def townhouse(name, rect, R, collection, detail):
     x0, y0, x1, y1 = rect
     w = x1 - x0
@@ -122,17 +173,21 @@ def townhouse(name, rect, R, collection, detail):
     style = pick_style("residential", R) if la else R.choice(
         ["brick_old", "plaster", "plaster_pink", "plaster_teal",
          "brick_modern", "stone_old"])
+    if la and style.startswith("stucco"):
+        res = _la_house(name, rect, R, collection, detail, floors, style)
+        if res is not None and R.random() < 0.5:
+            try:
+                import la_style
+                la_style.request_palm((x0 + x1) * 0.5 + R.uniform(-w * 0.3, w * 0.3),
+                                      y0 - 0.1)
+            except Exception:
+                pass
+        return res
     res = emit_building(name, rect, height, style, collection, R,
                         detail=detail, ground_floor=True)
     if la:
-        # LA bungalow / duplex: low-pitch terracotta roof on about half of them,
-        # flat stucco box on the rest. No stoop; front path instead.
-        if R.random() < 0.55:
-            bm = bmesh.new()
-            _gable_bm(bm, (x0 + x1) * 0.5, (y0 + y1) * 0.5,
-                      BASE_Z + height + 0.12, w + 0.7, h + 0.7,
-                      min(2.3, h * 0.28))
-            _mesh(name + "_TileRoof", bm, "roof_tile", collection)
+        # a dingbat (or anything else that is not a stucco house) stays a flat
+        # stucco box; the old bare gable prism is gone from the whole LA path
         if R.random() < 0.5:
             try:
                 import la_style

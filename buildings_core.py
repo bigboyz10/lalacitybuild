@@ -350,7 +350,8 @@ def _vframe_bm(bm, cx, cy, cz, ux, uy, sx, sy, sz, rot, t):
 def emit_window(bm_frame, bm_glass, bm_sill, bm_balcony, bm_rail,
                 px, py, ux, uy, nx, ny, s, z, ww, wh, style, R,
                 balcony=False, depth=0.10, bm_reveal=None, bm_room=None,
-                recess=0.22, interior=True, mullion=True, blinds=None):
+                recess=0.22, interior=True, mullion=True, blinds=None,
+                dress=None, dress_avail=None):
     """One window.
 
     Glass is set back into a reveal rather than sitting flush, and a dark room
@@ -435,6 +436,10 @@ def emit_window(bm_frame, bm_glass, bm_sill, bm_balcony, bm_rail,
     # sill
     _box_bm(bm_sill, cx + nx * 0.09, cy + ny * 0.09, z - wh * 0.5 - 0.07,
             ww + 0.30, 0.20, 0.09, rot)
+
+    # building_detail.Dress: muntins and shutters (LA houses). No R draws.
+    if dress is not None:
+        dress.window(cx, cy, ux, uy, nx, ny, z, ww, wh, rot, avail=dress_avail)
 
     if balcony and R.random() < 0.55:
         bw = ww + 0.55
@@ -622,11 +627,18 @@ def emit_fire_escape(bm, px, py, ux, uy, nx, ny, length, z0, floors, R):
                         0.34, 0.30, 0.05, rot)
 
 
-def emit_ac_units(bm, px, py, ux, uy, nx, ny, length, z0, height, R, count):
+def emit_ac_units(bm, px, py, ux, uy, nx, ny, length, z0, height, R, count,
+                  ground_h=None):
     rot = math.atan2(uy, ux)
+    gh = GROUND_H if ground_h is None else ground_h
     for i in range(count):
         s = R.uniform(-length * 0.42, length * 0.42)
-        z = z0 + R.uniform(GROUND_H + 1.0, max(GROUND_H + 1.2, height - 1.2))
+        z = z0 + R.uniform(gh + 1.0, max(gh + 1.2, height - 1.2))
+        if C.is_la() and height < gh + 2.0:
+            # a one-storey building has no upper wall to hang a unit on (they used
+            # to float above the roof); it gets a condenser on the ground instead.
+            # The draw above is kept so the random stream is unchanged.
+            z = z0 + 0.45
         cx = px + ux * s + nx * 0.30
         cy = py + uy * s + ny * 0.30
         _box_bm(bm, cx, cy, z, 0.62, 0.42, 0.52, rot)
@@ -711,7 +723,11 @@ def _ribbon_plan(length, R):
 
 
 def emit_building(name, rect, height, style, collection, R, base_z=BASE_Z,
-                  detail=1.0, ground_floor=True):
+                  detail=1.0, ground_floor=True, ground_h=None, dress=None,
+                  parapet=True):
+    """ground_h: ground-storey height (default GROUND_H, the commercial 4.2 m; LA
+    houses pass 3.1).  dress: a building_detail.Dress for muntins / shutters / a
+    real front door.  parapet=False leaves the roof edge bare for a pitched roof."""
     x0, y0, x1, y1 = rect
     w = x1 - x0
     h = y1 - y0
@@ -719,6 +735,7 @@ def emit_building(name, rect, height, style, collection, R, base_z=BASE_Z,
         return None
     cx, cy = (x0 + x1) * 0.5, (y0 + y1) * 0.5
     st = STYLES[style]
+    gh = GROUND_H if ground_h is None else ground_h
 
     bm_wall = bmesh.new()
     bm_frame = bmesh.new()
@@ -746,7 +763,9 @@ def emit_building(name, rect, height, style, collection, R, base_z=BASE_Z,
     _box_bm(bm_plinth, cx, cy, base_z + 0.35, w + 0.16, h + 0.16, 0.70)
 
     # cornice + parapet
-    if C.is_la():
+    if not parapet:
+        pass                                   # pitched roof: building_detail builds the eaves
+    elif C.is_la():
         # LA: hollow parapet rings so the roof deck (roofs.py) shows through
         if st["cornice"] > 0.5:
             _ring_bm(bm_cornice, cx, cy, base_z + height + 0.15,
@@ -766,7 +785,7 @@ def emit_building(name, rect, height, style, collection, R, base_z=BASE_Z,
                 w + 0.10, h + 0.10, 0.12)
 
     # floors / columns
-    usable = height - (GROUND_H if ground_floor else 0.0)
+    usable = height - (gh if ground_floor else 0.0)
     floors = max(1, int(usable // FLOOR_H))
     if floors < 1:
         floors = 1
@@ -789,6 +808,9 @@ def emit_building(name, rect, height, style, collection, R, base_z=BASE_Z,
     blank_p = BLANK_FACE_P.get(style, BLANK_FACE_DEFAULT)
     blank_wall_face = R.randint(0, 3) if R.random() < blank_p else -1
     ribbon_bldg = R.random() < RIBBON_P.get(style, 0.0)
+    if dress is not None:
+        blank_wall_face = -1          # a house with side yards has no party wall
+        ribbon_bldg = False
     ribbon_h = st["win_h"] * jitter_h * R.uniform(0.55, 0.75)
     rhythm = R.choice(RHYTHMS)
 
@@ -806,10 +828,12 @@ def emit_building(name, rect, height, style, collection, R, base_z=BASE_Z,
         ribbon = _ribbon_plan(length, R) if ribbon_bldg else None
         bays = (None if ribbon is not None
                 else _bay_plan(length, cols, win_w, rhythm, floors, R))
+        if dress is not None:
+            dress.begin_facade(length / cols, face_i == 0)    # face 0 is the street side
 
         # ---- upper floors
         for f in range(floors):
-            z = base_z + (GROUND_H if ground_floor else 0.0) + f * FLOOR_H + 1.45
+            z = base_z + (gh if ground_floor else 0.0) + f * FLOOR_H + 1.45
             if z + win_h * 0.5 > base_z + height - 0.4:
                 continue
             if ribbon is not None:
@@ -847,7 +871,7 @@ def emit_building(name, rect, height, style, collection, R, base_z=BASE_Z,
                             balcony=(not stair and st["balcony"] > 0.3
                                      and R.random() < st["balcony"]),
                             bm_reveal=bm_reveal, bm_room=bm_room, recess=recess,
-                            interior=(f < 6), blinds=blind_sets)
+                            interior=(f < 6), blinds=blind_sets, dress=dress)
         # ---- ground floor
         if ground_floor:
             if st["shop"] > 0.3 and R.random() < st["shop"]:
@@ -857,6 +881,34 @@ def emit_building(name, rect, height, style, collection, R, base_z=BASE_Z,
                                extras={"awnings": awning_sets,
                                        "shutter": bm_shutter},
                                bm_clutter=bm_room)
+            elif dress is not None:
+                if face_i == 0:
+                    # LA house, street side: a real front door (surround, stoop,
+                    # hood) and two ground-floor windows built like every other
+                    # window (reveal, sill, room behind the glass), not flat cards.
+                    dress.door(px, py, ux, uy, nx, ny, base_z, length)
+                    if length > 5.0:
+                        for sgn in (-1, 1):
+                            s2 = sgn * min(length * 0.28, 3.2)
+                            emit_window(bm_frame, bm_glass, bm_sill, bm_balcony,
+                                        bm_rail, px, py, ux, uy, nx, ny, s2,
+                                        base_z + 1.55, win_w, win_h, style, R,
+                                        balcony=False, bm_reveal=bm_reveal,
+                                        bm_room=bm_room, recess=recess,
+                                        interior=True, blinds=blind_sets,
+                                        dress=dress, dress_avail=abs(s2) - 0.72)
+                elif bays is not None:
+                    # side and rear walls: a ground-floor row on the same bay
+                    # plan as the floor above, and no second front door
+                    for (s, wm, stair) in bays:
+                        if stair:
+                            continue
+                        emit_window(bm_frame, bm_glass, bm_sill, bm_balcony, bm_rail,
+                                    px, py, ux, uy, nx, ny, s, base_z + 1.55,
+                                    win_w * wm, win_h, style, R, balcony=False,
+                                    bm_reveal=bm_reveal, bm_room=bm_room,
+                                    recess=recess, interior=True,
+                                    blinds=blind_sets, dress=dress)
             else:
                 # residential entry: door + two windows
                 s = 0.0
@@ -879,7 +931,7 @@ def emit_building(name, rect, height, style, collection, R, base_z=BASE_Z,
         # ---- AC units
         if R.random() < 0.5 and length > 5.0:
             emit_ac_units(bm_ac, px, py, ux, uy, nx, ny, length, base_z,
-                          height, R, R.randint(1, 3))
+                          height, R, R.randint(1, 3), ground_h=gh)
 
     objs = []
     objs.append(_mesh(name + "_Mass", bm_wall, st["wall"], collection))
@@ -946,9 +998,14 @@ def emit_building(name, rect, height, style, collection, R, base_z=BASE_Z,
         objs.append(_mesh(name + "_ACUnits", bm_ac, "metal_galv", collection))
     if len(bm_fire.faces):
         objs.append(_mesh(name + "_FireEscape", bm_fire, "metal_dark", collection))
+    if dress is not None:
+        dobj = dress.flush(name + "_Dress", collection)
+        if dobj is not None:
+            objs.append(dobj)
 
+    # "gh" lets lighting / facade_detail / damage find the real window rows
     return {"name": name, "rect": rect, "height": height, "style": style,
-            "objects": objs, "floors": floors}
+            "objects": objs, "floors": floors, "gh": gh}
 
 
 # -----------------------------------------------------------------------------

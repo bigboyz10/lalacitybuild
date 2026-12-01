@@ -610,13 +610,18 @@ def _la_fences(R, plan):
         if not isinstance(b, dict) or "rect" not in b:
             continue
         x0, y0, x1, y1 = b["rect"]
+        lot = b.get("lot")                 # houses with a real front yard (building_detail)
+        if lot:
+            x0, x1 = lot[0], lot[2]        # fence the whole lot, not the house
         w = x1 - x0
         if w < 4.0:
             continue
         style = b.get("style", "")
         floors = b.get("floors", 1)
         ht = b.get("height", 9.0)
-        fy = y0 - 1.3                      # front-yard line, street (south) side
+        # front-yard line, street (south) side: 1.3 m ahead of a house that fills its
+        # lot, or just inside the lot line when the house sits back behind a yard
+        fy = (lot[1] + 0.35) if lot else y0 - 1.3
         residential = style.startswith("stucco") and floors <= 2 and ht < 8.0
         industrial = style in ("concrete_panel", "brick_old", "brick_modern") and floors <= 2
         if residential and R.random() < 0.6:
