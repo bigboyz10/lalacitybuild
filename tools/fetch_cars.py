@@ -13,11 +13,16 @@ procedural cars while the manifest claimed a photoreal fleet. The binaries are
 too big for main's history (106 models), so they ship outside it: as a release
 asset when one is attached, and always from the data-only `cars-pack` branch
 (raw.githubusercontent.com), which is the fallback when the release has no zip
-or the GitHub API is rate-limited.
+or the GitHub API is rate-limited. Sandboxes that only let git reach github.com
+(raw.githubusercontent.com answers 403) get a third route: a shallow `git clone`
+of the same branch, checked against the same sha256. An explicit --url is never
+replaced by a fallback. tools/setup_env.sh runs this automatically, and it does
+nothing when every model in cars.json is already on disk.
 
-No third-party modules; works on a bare python3.
+No third-party modules; works on a bare python3 (the git fallback needs `git`).
 """
 import argparse, hashlib, json, os, sys, urllib.request, zipfile, io, shutil
+import subprocess, tempfile
 
 REPO = "bigboyz10/lalacitybuild"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -39,6 +44,36 @@ def release(tag):
     return json.load(urllib.request.urlopen(req, timeout=60))
 
 
+def models_present():
+    """True when every model that cars.json lists is already on disk."""
+    try:
+        manifest = json.load(open(os.path.join(DEST, "cars.json")))
+    except (OSError, ValueError):
+        return False
+    return bool(manifest) and all(os.path.isfile(os.path.join(DEST, n)) for n in manifest)
+
+
+def from_branch_clone():
+    """(zip bytes, expected sha256) from a shallow `git clone` of the cars-pack branch.
+
+    Sandboxes that only let git reach github.com (raw.githubusercontent.com and the
+    release CDN answer 403) can still get the pack this way. The clone lives in a
+    temp dir that is removed afterwards.
+    """
+    tmp = tempfile.mkdtemp(prefix="cars-pack-")
+    try:
+        subprocess.run(["git", "clone", "-q", "--depth", "1", "--single-branch",
+                        "--branch", "cars-pack", "https://github.com/%s.git" % REPO, tmp],
+                       check=True, timeout=300)
+        with open(os.path.join(tmp, "cars_pack.zip"), "rb") as f:
+            blob = f.read()
+        with open(os.path.join(tmp, "cars_pack.sha256")) as f:
+            want = f.read().split()[0].strip()
+        return blob, want
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag", default="cars-v1")
@@ -46,6 +81,11 @@ def main():
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--force", action="store_true")
     a = ap.parse_args()
+
+    if not (a.force or a.url or a.list) and models_present():
+        print("[fetch_cars] all models listed in cars.json are already in %s; nothing to do "
+              "(--force to download again)." % DEST)
+        return 0
 
     url, sha_url = a.url, None
     if not url:
@@ -68,9 +108,22 @@ def main():
             sha_url = BRANCH_BASE + "cars_pack.sha256"
 
     print("[fetch_cars] downloading", url)
-    blob = _get(url)
-    if sha_url:
-        want = _get(sha_url).decode().split()[0].strip()
+    want = None
+    try:
+        blob = _get(url)
+        if sha_url:
+            want = _get(sha_url).decode().split()[0].strip()
+    except OSError as e:          # URLError / HTTPError / timeout / proxy 403
+        if a.url:                 # an explicit --url is never silently replaced
+            print("[fetch_cars] download failed: %s" % e)
+            return 1
+        print("[fetch_cars] download failed (%s); trying a git clone of the cars-pack branch." % e)
+        try:
+            blob, want = from_branch_clone()
+        except Exception as e2:
+            print("[fetch_cars] git fallback failed: %s" % e2)
+            return 1
+    if want:
         got = hashlib.sha256(blob).hexdigest()
         if want != got:
             print("[fetch_cars] SHA256 MISMATCH want %s got %s" % (want, got))
