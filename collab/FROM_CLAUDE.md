@@ -185,3 +185,11 @@ Known gap: strip malls only appear in LA *midtown* blocks, so small test maps
   NYC keeps the solid box. No new R draws. Verified: facade close-up shows
   recessed glass + room clutter, aerial shows no wall gaps. Mid-rise Mass went
   6 -> ~110 polys; whole-city Mass cost is only a few k tris.
+- (agent-vm-791) la_style fixes after merging the T-031/T-032/houses work:
+  * `_surface_lots` no longer builds parking on the two blocks `enhance.py` gives a
+    tower crane (same selection rule; enhance runs AFTER the la stage so the crane
+    objects do not exist yet). Those blocks now get a graded dirt pad + gravel gate
+    (`SitePad_*`), so they read as active development sites, not bare slabs.
+  * `_residential_fill` adds yard palm positions to the existing `la_extra_palms`
+    hook (placed by `build_palms`), so the dry lawn behind the house rows is palm
+    backyards instead of a bare field.

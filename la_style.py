@@ -874,9 +874,30 @@ def _surface_lots(plan):
     inset = U["sidewalk"] + 1.2
     stall_w, stall_d, aisle = 2.7, 5.4, 6.2
     n_lots = n_cars = 0
+    # enhance.py (runs AFTER this step) puts a tower crane + dirt pile + fence on the
+    # first two big midtown/downtown blocks: a vacant site under development.
+    # Never turn those into parking lots. Same selection rule as enhance.build().
+    crane_blocks = {i for i, bb in enumerate(plan["blocks"])
+                    if bb["district"] in ("midtown", "downtown")
+                    and bb["w"] > 40 and bb["h"] > 40}
+    crane_blocks = set(sorted(crane_blocks)[:2])
+    for bi in sorted(crane_blocks):                     # graded dirt site pad + gravel gate
+        bb = plan["blocks"][bi]
+        if bi in cons or bb["w"] < 20.0 or bb["h"] < 20.0:
+            continue
+        if any(bb["x0"] <= (r["rect"][0] + r["rect"][2]) * 0.5 <= bb["x1"] and
+               bb["y0"] <= (r["rect"][1] + r["rect"][3]) * 0.5 <= bb["y1"] for r in blds):
+            continue
+        sx0, sy0, sx1, sy1 = bb["x0"] + inset, bb["y0"] + inset, bb["x1"] - inset, bb["y1"] - inset
+        add_box("SitePad_{:03d}_Dirt".format(bi), (sx1 - sx0, sy1 - sy0, 0.06),
+                loc=((sx0 + sx1) * 0.5, (sy0 + sy1) * 0.5, BASE_Z + 0.03),
+                mat="dirt", collection=col)
+        add_box("SitePad_{:03d}_Gate".format(bi), (10.0, 14.0, 0.07),
+                loc=((sx0 + sx1) * 0.5, sy0 + 7.0, BASE_Z + 0.035),
+                mat="gravel", collection=col)
 
     for bi, b in enumerate(plan["blocks"]):
-        if b["district"] == "parkland" or bi in cons:
+        if b["district"] == "parkland" or bi in cons or bi in crane_blocks:
             continue
         if b["w"] < 34.0 or b["h"] < 34.0:
             continue
@@ -993,6 +1014,19 @@ def _residential_fill(plan):
             add_box("ResLawn_{:03d}".format(bi), (iw, ly1 - ly0, 0.04),
                     loc=((inner[0] + inner[2]) * 0.5, (ly0 + ly1) * 0.5, BASE_Z + 0.02),
                     mat="grass", collection=C.col("CITY_LA"))
+        # backyard palms (build_palms places whatever is listed in la_extra_palms)
+        extra = C.get_asset("la_extra_palms", None)
+        if extra is None:
+            extra = []
+            C.set_asset("la_extra_palms", extra)
+        px = inner[0] + 4.0
+        while px < inner[2] - 4.0:
+            py = ly0 + 5.0
+            while py < ly1 - 5.0:
+                if R.random() < 0.55:
+                    extra.append((px + R.uniform(-2.5, 2.5), py + R.uniform(-2.5, 2.5)))
+                py += 10.0
+            px += 10.0
         n_rows += 1
     print("  residential rows added: {}".format(n_rows))
     return n_rows
