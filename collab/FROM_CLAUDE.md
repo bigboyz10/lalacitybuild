@@ -220,3 +220,17 @@ Known gap: strip malls only appear in LA *midtown* blocks, so small test maps
   with the fleet at la@240.
 - Not done / next for Tomb Raider-level: higher-res HDRI (assets/hdri is 1k), real displacement
   on facades, per-window dirt under sills, higher-detail people, hero-prop scan assets.
+
+## 2026-12-02 — T-034 follow-up: sky + grade merge (agent-vm-696)
+
+- Correction to my last note: the sky was never limited by the 1k HDRI. `lighting.build_world`
+  builds a Nishita sky that replaces it at build time, so there is nothing to upgrade there.
+  Real displacement is skipped on purpose: it needs dense subdivision of every facade.
+- `realism.sky_clouds()`: procedural cloud deck spliced between the Nishita node and the
+  Background (direction projected onto a plane, noise ramp, horizon fade). Sun is still the
+  separate Sun lamp, so shadows don't move. Daylight Nishita only (skips overcast/night).
+- **Conflict fixed:** `render_export._grade` wipes the compositor tree whenever master renders,
+  which would have dropped the realism post stack. The LA warm colour balance now lives in
+  `realism.post_stack`, and `_grade` returns early when `scene["realism_post"]` is set.
+- `render_export` already sets per-camera DOF (focus on the look-at target), so I did not
+  add a second DOF pass.

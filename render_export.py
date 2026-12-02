@@ -205,6 +205,8 @@ def _grade(sc):
     the gain and, at golden hour only, a faint fog-glow around bright sky."""
     if not C.is_la():
         return
+    if sc.get("realism_post"):                 # T-034: realism.post_stack already carries this grade
+        return
     try:
         import lighting
         tod = lighting._tod()

@@ -12,6 +12,7 @@
 #    3. render       Cycles light paths sized for glass + interiors, adaptive
 #                    sampling, OpenImageDenoise, indirect clamp against fireflies
 #    4. post         compositor: soft bloom, a hint of lens dispersion, vignette
+#    5. sky          procedural cloud deck over the Nishita sky (glass reflections)
 #
 #  Pure post-process: nothing here adds geometry, so tri counts are unchanged.
 #  Disable with --no-realism (CONFIG["realism"] = False).
@@ -247,7 +248,22 @@ def post_stack():
         fin = nt.nodes.new("CompositorNodeMixRGB"); fin.location = (160, 0)
         fin.blend_type = "MIX"
         co = nt.nodes.new("CompositorNodeComposite"); co.location = (420, 0)
-        nt.links.new(rl.outputs["Image"], gl.inputs["Image"])
+        first = rl.outputs["Image"]
+        tod = "golden"
+        try:
+            import lighting
+            tod = lighting._tod()
+        except Exception:
+            pass
+        if C.is_la() and tod != "night":                 # the LA reference grade (was render_export._grade)
+            cb = nt.nodes.new("CompositorNodeColorBalance"); cb.location = (-700, 0)
+            cb.correction_method = "LIFT_GAMMA_GAIN"
+            warm = 1.0 if tod == "golden" else 0.5
+            cb.gain = (1.0 + 0.05 * warm, 1.0, 1.0 - 0.07 * warm)
+            cb.gamma = (1.0 + 0.02 * warm, 1.0, 1.0 - 0.03 * warm)
+            nt.links.new(first, cb.inputs["Image"])
+            first = cb.outputs["Image"]
+        nt.links.new(first, gl.inputs["Image"])
         nt.links.new(gl.outputs["Image"], ld.inputs["Image"])
         nt.links.new(ld.outputs["Image"], dark.inputs[1])
         nt.links.new(el.outputs["Mask"], bl.inputs["Image"])
@@ -255,10 +271,70 @@ def post_stack():
         nt.links.new(dark.outputs["Image"], fin.inputs[1])
         nt.links.new(ld.outputs["Image"], fin.inputs[2])
         nt.links.new(fin.outputs["Image"], co.inputs["Image"])
+        sc["realism_post"] = True            # render_export._grade defers to this stack
         return True
     except Exception as exc:
         print("  !! post stack skipped: {}".format(exc))
         return False
+
+
+def sky_clouds():
+    """Procedural cloud deck over the Nishita sky, so glass reflections and the open sky have
+    structure instead of a bare gradient. The sun is a separate Sun lamp, so the clouds change
+    sky colour and ambient light but never move the shadows. Daylight Nishita sky only."""
+    world = bpy.context.scene.world
+    if world is None or not world.use_nodes or world.get("realism_clouds"):
+        return False
+    nt = world.node_tree
+    sky = next((n for n in nt.nodes if n.bl_idname == "ShaderNodeTexSky"), None)
+    bg = next((n for n in nt.nodes if n.bl_idname == "ShaderNodeBackground"), None)
+    if sky is None or bg is None:
+        return False
+    tc = nt.nodes.new("ShaderNodeTexCoord"); tc.location = (-1100, -500)
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ"); sep.location = (-900, -500)
+    nt.links.new(tc.outputs["Generated"], sep.inputs["Vector"])
+    zc = nt.nodes.new("ShaderNodeMath"); zc.location = (-700, -620)
+    zc.operation = "MAXIMUM"
+    zc.inputs[1].default_value = 0.10
+    nt.links.new(sep.outputs["Z"], zc.inputs[0])
+    ux = nt.nodes.new("ShaderNodeMath"); ux.location = (-520, -460)
+    ux.operation = "DIVIDE"
+    nt.links.new(sep.outputs["X"], ux.inputs[0]); nt.links.new(zc.outputs["Value"], ux.inputs[1])
+    uy = nt.nodes.new("ShaderNodeMath"); uy.location = (-520, -600)
+    uy.operation = "DIVIDE"
+    nt.links.new(sep.outputs["Y"], uy.inputs[0]); nt.links.new(zc.outputs["Value"], uy.inputs[1])
+    cb = nt.nodes.new("ShaderNodeCombineXYZ"); cb.location = (-340, -520)
+    nt.links.new(ux.outputs["Value"], cb.inputs["X"]); nt.links.new(uy.outputs["Value"], cb.inputs["Y"])
+    nz = nt.nodes.new("ShaderNodeTexNoise"); nz.location = (-140, -520)
+    nz.inputs["Scale"].default_value = 1.7
+    nz.inputs["Detail"].default_value = 9.0
+    nz.inputs["Roughness"].default_value = 0.58
+    if "Distortion" in nz.inputs:
+        nz.inputs["Distortion"].default_value = 0.35
+    nt.links.new(cb.outputs["Vector"], nz.inputs["Vector"])
+    rp = nt.nodes.new("ShaderNodeValToRGB"); rp.location = (60, -520)
+    rp.color_ramp.elements[0].position = 0.50
+    rp.color_ramp.elements[1].position = 0.80
+    nt.links.new(nz.outputs["Fac"], rp.inputs["Fac"])
+    hz = nt.nodes.new("ShaderNodeMapRange"); hz.location = (60, -760)    # fade into the haze at the horizon
+    hz.inputs["From Min"].default_value = 0.03
+    hz.inputs["From Max"].default_value = 0.30
+    nt.links.new(sep.outputs["Z"], hz.inputs["Value"])
+    mk = nt.nodes.new("ShaderNodeMath"); mk.location = (280, -600)
+    mk.operation = "MULTIPLY"
+    nt.links.new(rp.outputs["Color"], mk.inputs[0]); nt.links.new(hz.outputs["Result"], mk.inputs[1])
+    mk2 = nt.nodes.new("ShaderNodeMath"); mk2.location = (460, -600)
+    mk2.operation = "MULTIPLY"
+    mk2.inputs[1].default_value = 0.88
+    nt.links.new(mk.outputs["Value"], mk2.inputs[0])
+    hs = nt.nodes.new("ShaderNodeHueSaturation"); hs.location = (280, -300)   # bright, desaturated cloud body
+    hs.inputs["Saturation"].default_value = 0.30
+    hs.inputs["Value"].default_value = 1.45
+    nt.links.new(sky.outputs[0], hs.inputs["Color"])
+    mixn = _mix(nt, "MIX", mk2.outputs["Value"], sky.outputs[0], hs.outputs["Color"], (680, -80))
+    nt.links.new(mixn.outputs["Color"], bg.inputs["Color"])
+    world["realism_clouds"] = True
+    return True
 
 
 def build():
@@ -278,6 +354,7 @@ def build():
             n_w += int(weather(mat, kind))
     render_settings()
     post = post_stack()
-    print("  realism: {} materials weathered, {} glass upgraded, post stack {}".format(
-        n_w, n_g, "on" if post else "off"))
+    clouds = sky_clouds()
+    print("  realism: {} materials weathered, {} glass upgraded, post stack {}, clouds {}".format(
+        n_w, n_g, "on" if post else "off", "on" if clouds else "off"))
     return n_w + n_g
