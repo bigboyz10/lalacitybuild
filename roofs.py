@@ -137,6 +137,29 @@ def build():
         st = STYLES.get(style, STYLES["plaster"])
         cx, cy = (x0 + x1) * 0.5, (y0 + y1) * 0.5
 
+        pitched = b.get("roof")
+        if pitched:
+            # LA house with a pitched tile roof (building_detail.pitched_roof).
+            # A flat deck, stair bulkhead, HVAC pad, vent stacks and solar array
+            # do not exist on a slope, and used to poke straight through the tile.
+            # The only thing left to add is a TV antenna on the ridge.
+            if R.random() < 0.3:
+                ah = R.uniform(2.2, 3.6)
+                span = pitched["ridge_half"] * 0.6
+                a = R.uniform(-span, span) if span > 0.2 else 0.0
+                ax, ay = ((pitched["cx"] + a, pitched["cy"]) if pitched["axis"] == "x"
+                          else (pitched["cx"], pitched["cy"] + a))
+                zr = pitched["ridge_z"]
+                add_cylinder("{}_Antenna".format(b["name"]), 0.04, ah,
+                             loc=(ax, ay, zr + ah * 0.5), mat="metal_galv",
+                             collection=collection, segments=6)
+                for k in range(3):
+                    add_box("{}_AntennaBar{}".format(b["name"], k), (1.2, 0.04, 0.04),
+                            loc=(ax, ay, zr + ah * (0.45 + k * 0.18)),
+                            mat="metal_galv", collection=collection)
+                n_ant += 1
+            continue
+
         # roof deck
         deck_mat = "gravel" if R.random() < 0.5 else "asphalt_patch"
         if C.is_la():
@@ -153,7 +176,10 @@ def build():
                   collection=collection)
 
         # stair / lift bulkhead
-        if R.random() < 0.7 and w > 7.0 and h > 7.0:
+        # (LA: a stair penthouse on a 3-6 m house is not a thing, only above ~9 m;
+        # NYC keeps the original rule)
+        if (R.random() < 0.7 and w > 7.0 and h > 7.0
+                and (b["height"] > 9.0 or not C.is_la())):
             bw = min(4.0, w * 0.3)
             bh = min(3.6, h * 0.3)
             add_box("{}_Bulkhead".format(b["name"]), (bw, bh, 2.6),

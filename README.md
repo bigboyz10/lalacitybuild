@@ -85,6 +85,7 @@ build-only runs. Force either with `--engine eevee` / `--engine cycles`.
 | sidewalks | `sidewalks.py` | slabs, curbs, ramps, tactile pads, joints, tree pits, hatches, skylights |
 | buildings | `buildings_types.py` | placement + all building types |
 | — | `buildings_core.py` | massing, facades, windows, shopfronts, fire escapes, balconies |
+| — | `building_detail.py` | LA houses: hip / gable / flat tile roofs with eaves and chimneys, front yard, walk and shrubs, muntins, shutters, front door with stoop and hood |
 | facade | `facade_detail.py` | downspouts, conduit, blinds, laundry, vents, wall lamps |
 | roofs | `roofs.py` | decks, bulkheads, HVAC, tanks, antennas, solar, helipads |
 | damage | `damage.py` | boarded windows, stains, soot, cracks, spall, rubble |
