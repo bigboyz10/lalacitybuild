@@ -331,24 +331,25 @@ class Dress:
         self.front = front
 
     # one window ---------------------------------------------------------------
-    def window(self, cx, cy, ux, uy, nx, ny, z, ww, wh, rot, avail=None):
+    def window(self, cx, cy, ux, uy, nx, ny, z, ww, wh, rot, avail=None, glass_out=None):
         mm = self.mm
+        gout = 0.034 if glass_out is None else glass_out     # shell walls: muntins sit on the recessed glass
         if ww >= 0.7 and wh >= 0.9 and self.pattern != "none":
             mat = self.muntin_mat
             bar = 0.032
             nv = 2 if ww > 1.0 else 1
             for k in range(nv):
                 t = -ww * 0.5 + ww * (k + 1) / (nv + 1)
-                self._flat(mat, cx + ux * t, cy + uy * t, z, ux, uy, nx, ny, bar, wh, 0.034)
+                self._flat(mat, cx + ux * t, cy + uy * t, z, ux, uy, nx, ny, bar, wh, gout)
             if self.pattern == "sash":
-                self._flat(mat, cx, cy, z, ux, uy, nx, ny, ww, 0.055, 0.036)     # meeting rail
+                self._flat(mat, cx, cy, z, ux, uy, nx, ny, ww, 0.055, gout + 0.002)     # meeting rail
                 for dz in (-wh * 0.25, wh * 0.25):
-                    self._flat(mat, cx, cy, z + dz, ux, uy, nx, ny, ww, bar, 0.034)
+                    self._flat(mat, cx, cy, z + dz, ux, uy, nx, ny, ww, bar, gout)
             else:
                 nh = max(1, int(round(wh / 0.5)) - 1)
                 for k in range(nh):
                     dz = -wh * 0.5 + wh * (k + 1) / (nh + 1)
-                    self._flat(mat, cx, cy, z + dz, ux, uy, nx, ny, ww, bar, 0.034)
+                    self._flat(mat, cx, cy, z + dz, ux, uy, nx, ny, ww, bar, gout)
             self.n_muntins += 1
         # louvred shutters, street side only, and only where the bay has room
         if self.shutter_mat is not None and self.front:

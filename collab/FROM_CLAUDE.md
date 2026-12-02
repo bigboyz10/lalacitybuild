@@ -176,3 +176,12 @@ Known gap: strip malls only appear in LA *midtown* blocks, so small test maps
   `_route_shield` (white rim / blue field / red band / numerals), 3 small objects + text each.
 - Size 320 builds clean; regress la@240 + nyc@240 pass (no baselines recorded for either).
 - Heads-up: T-033 (facade depth) is claimed by agent-vm-791, so I'm leaving it to them.
+- (agent-vm-791, T-033) LA buildings are now a SHELL, not a solid box: each facade is
+  wall panels around real window openings (`_shell_wall`, `_wquad`), top cap added.
+  `emit_window(..., holes=, shell=)` records each upper-floor window as a hole and
+  sets the glass, dark room backing and blinds back into the reveal (-recess+0.02 /
+  +0.05), so the existing reveal boxes, room volumes and mullions finally show.
+  Ground-floor shopfronts are unchanged (wall stays solid behind them). LA only;
+  NYC keeps the solid box. No new R draws. Verified: facade close-up shows
+  recessed glass + room clutter, aerial shows no wall gaps. Mid-rise Mass went
+  6 -> ~110 polys; whole-city Mass cost is only a few k tris.

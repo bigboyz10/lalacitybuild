@@ -297,8 +297,9 @@ def _vquad_bm(bm, cx, cy, cz, ux, uy, nx, ny, w, h, out=0.0):
     bm.faces.new(vs)
 
 
-def _mesh(name, bm, mat, collection, smooth=False):
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+def _mesh(name, bm, mat, collection, smooth=False, recalc=True):
+    if recalc:
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     me = bpy.data.meshes.new(name + "_mesh")
     bm.to_mesh(me)
     bm.free()
@@ -322,6 +323,44 @@ def _facades(rect):
         (x0, cy, 0.0, 1.0, -1.0, 0.0, h),
         (x1, cy, 0.0, 1.0, 1.0, 0.0, h),
     ]
+
+
+
+def _wquad(bm, px, py, ux, uy, nx, ny, s0, s1, z0, z1):
+    """Wall panel on a facade, wound so its normal is (nx, ny)."""
+    vs = [bm.verts.new((px + ux * a, py + uy * a, b))
+          for (a, b) in ((s0, z0), (s1, z0), (s1, z1), (s0, z1))]
+    if uy * nx - ux * ny < 0:
+        vs.reverse()
+    bm.faces.new(vs)
+
+
+def _shell_wall(bm, px, py, ux, uy, nx, ny, length, zb, zt, holes):
+    """One facade as wall panels AROUND the window openings (real holes).
+
+    `holes` are (s, z_centre, w, h). Each opening is padded by 6 cm so the reveal
+    trim boxes (emit_window) show as a surround. Bands are cut at every hole
+    edge in z; inside a band the wall is whatever the holes leave of [-L/2, L/2].
+    """
+    half = length * 0.5
+    hs = []
+    for (s, zc, ww, wh) in holes:
+        a0, a1 = max(-half, s - ww * 0.5 - 0.06), min(half, s + ww * 0.5 + 0.06)
+        b0, b1 = max(zb, zc - wh * 0.5 - 0.06), min(zt, zc + wh * 0.5 + 0.06)
+        if a1 - a0 > 0.05 and b1 - b0 > 0.05:
+            hs.append((a0, a1, b0, b1))
+    zs = sorted({zb, zt} | {h[2] for h in hs} | {h[3] for h in hs})
+    for za, zb2 in zip(zs[:-1], zs[1:]):
+        if zb2 - za < 1e-3:
+            continue
+        iv = sorted((h[0], h[1]) for h in hs if h[2] <= za + 1e-4 and h[3] >= zb2 - 1e-4)
+        cur = -half
+        for (a0, a1) in iv:
+            if a0 > cur + 1e-3:
+                _wquad(bm, px, py, ux, uy, nx, ny, cur, a0, za, zb2)
+            cur = max(cur, a1)
+        if half > cur + 1e-3:
+            _wquad(bm, px, py, ux, uy, nx, ny, cur, half, za, zb2)
 
 
 # -----------------------------------------------------------------------------
@@ -351,7 +390,7 @@ def emit_window(bm_frame, bm_glass, bm_sill, bm_balcony, bm_rail,
                 px, py, ux, uy, nx, ny, s, z, ww, wh, style, R,
                 balcony=False, depth=0.10, bm_reveal=None, bm_room=None,
                 recess=0.22, interior=True, mullion=True, blinds=None,
-                dress=None, dress_avail=None):
+                dress=None, dress_avail=None, holes=None, shell=False):
     """One window.
 
     Glass is set back into a reveal rather than sitting flush, and a dark room
@@ -406,10 +445,18 @@ def emit_window(bm_frame, bm_glass, bm_sill, bm_balcony, bm_rail,
     # T-021: the wall mass is a solid box, so glass set back by `recess` sat INSIDE
     # it and was hidden. The pane now sits just proud of the wall plane, over a
     # dark room-backing quad, with the frame bars standing off it: a window.
+    # shell mode (LA): the wall has a real hole here, so the glass sits back in the
+    # reveal, in front of the dark room backing, with blinds between them.
+    if shell and holes is not None:
+        holes.append((s, z, ww, wh))
+        bdep = -(recess - 0.02)
+        gdep = -(recess - 0.05)
+    else:
+        bdep, gdep = 0.008, 0.016
     if bm_room is not None:
-        _vquad_bm(bm_room, cx + nx * 0.008, cy + ny * 0.008, z,
+        _vquad_bm(bm_room, cx + nx * bdep, cy + ny * bdep, z,
                   ux, uy, nx, ny, ww, wh, out=0.0)
-    _vquad_bm(bm_glass, cx + nx * 0.016, cy + ny * 0.016, z,
+    _vquad_bm(bm_glass, cx + nx * gdep, cy + ny * gdep, z,
               ux, uy, nx, ny, ww, wh, out=0.0)
 
     # blind hanging from the head rail, just behind the glass
@@ -423,7 +470,8 @@ def emit_window(bm_frame, bm_glass, bm_sill, bm_balcony, bm_rail,
             bmb = blinds.get(bmat)
             if bmb is None:
                 bmb = blinds[bmat] = bmesh.new()
-            _vquad_bm(bmb, cx + nx * 0.012, cy + ny * 0.012,
+            bld = bdep + 0.012
+            _vquad_bm(bmb, cx + nx * bld, cy + ny * bld,
                       z + wh * 0.5 - bh * 0.5, ux, uy, nx, ny, ww * 0.94, bh, out=0.0)
 
     # --- mullion / transom so large panes are not single sheets -----------
@@ -439,7 +487,8 @@ def emit_window(bm_frame, bm_glass, bm_sill, bm_balcony, bm_rail,
 
     # building_detail.Dress: muntins and shutters (LA houses). No R draws.
     if dress is not None:
-        dress.window(cx, cy, ux, uy, nx, ny, z, ww, wh, rot, avail=dress_avail)
+        dress.window(cx, cy, ux, uy, nx, ny, z, ww, wh, rot, avail=dress_avail,
+                     glass_out=(gdep + 0.012) if (shell and holes is not None) else None)
 
     if balcony and R.random() < 0.55:
         bw = ww + 0.55
@@ -756,8 +805,12 @@ def emit_building(name, rect, height, style, collection, R, base_z=BASE_Z,
     bm_reveal = bmesh.new()
     bm_room = bmesh.new()
 
-    # main mass
-    _box_bm(bm_wall, cx, cy, base_z + height * 0.5, w, h, height)
+    # main mass. LA: a shell (wall panels around real window openings, built after
+    # the facade loop) instead of a solid box, so reveals and rooms are visible.
+    shell = C.is_la()
+    face_holes = {}
+    if not shell:
+        _box_bm(bm_wall, cx, cy, base_z + height * 0.5, w, h, height)
 
     # plinth
     _box_bm(bm_plinth, cx, cy, base_z + 0.35, w + 0.16, h + 0.16, 0.70)
@@ -845,7 +898,9 @@ def emit_building(name, rect, height, style, collection, R, base_z=BASE_Z,
                                 px, py, ux, uy, nx, ny, s, z, rw, ribbon_h,
                                 style, R, balcony=False,
                                 bm_reveal=bm_reveal, bm_room=bm_room,
-                                recess=recess, interior=(f < 6), blinds=blind_sets)
+                                recess=recess, interior=(f < 6), blinds=blind_sets,
+                                holes=face_holes.setdefault(face_i, []) if shell else None,
+                                shell=shell)
                 continue
             fw, fh = win_w, win_h
             if tall_ground_band and f == 0:
@@ -871,7 +926,9 @@ def emit_building(name, rect, height, style, collection, R, base_z=BASE_Z,
                             balcony=(not stair and st["balcony"] > 0.3
                                      and R.random() < st["balcony"]),
                             bm_reveal=bm_reveal, bm_room=bm_room, recess=recess,
-                            interior=(f < 6), blinds=blind_sets, dress=dress)
+                            interior=(f < 6), blinds=blind_sets, dress=dress,
+                            holes=face_holes.setdefault(face_i, []) if shell else None,
+                            shell=shell)
         # ---- ground floor
         if ground_floor:
             if st["shop"] > 0.3 and R.random() < st["shop"]:
@@ -934,7 +991,16 @@ def emit_building(name, rect, height, style, collection, R, base_z=BASE_Z,
                           height, R, R.randint(1, 3), ground_h=gh)
 
     objs = []
-    objs.append(_mesh(name + "_Mass", bm_wall, st["wall"], collection))
+    if shell:
+        for fi, (qx, qy, qux, quy, qnx, qny, qlen) in enumerate(_facades(rect)):
+            _shell_wall(bm_wall, qx, qy, qux, quy, qnx, qny, qlen,
+                        base_z, base_z + height, face_holes.get(fi, []))
+        vs = [bm_wall.verts.new((x, y, base_z + height))
+              for (x, y) in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+        bm_wall.faces.new(vs)                                   # roof cap, faces up
+        objs.append(_mesh(name + "_Mass", bm_wall, st["wall"], collection, recalc=False))
+    else:
+        objs.append(_mesh(name + "_Mass", bm_wall, st["wall"], collection))
     if len(bm_plinth.faces):
         objs.append(_mesh(name + "_Plinth", bm_plinth, st["plinth"], collection))
     if len(bm_cornice.faces):
