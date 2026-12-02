@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-02T20:25:35Z",
+  "updated": "2026-12-02T20:25:36Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -1172,9 +1172,9 @@
       ],
       "size": "L",
       "priority": 1,
-      "status": "claimed",
+      "status": "review",
       "owner": "agent-vm-696",
-      "lease_until": "2026-12-02T20:55:28Z",
+      "lease_until": null,
       "branch": "agent/agent-vm-696/t-034",
       "notes": [
         {
@@ -1186,6 +1186,11 @@
           "by": "agent-vm-696",
           "at": "2026-12-02T20:25:35Z",
           "text": "realism.py last in pipeline; 46 mats weathered, 13 glass, post stack. regress la+nyc pass. AO+Bevel ~+30% render time."
+        },
+        {
+          "by": "agent-vm-696",
+          "at": "2026-12-02T20:25:36Z",
+          "text": "landed on main; street-level render verified (real cars + weathering + glass)"
         }
       ]
     }
