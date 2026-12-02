@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-02T20:10:26Z",
+  "updated": "2026-12-02T20:10:28Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -48,8 +48,8 @@
       "task": "T-030"
     },
     "agent-vm-696": {
-      "last_seen": "2026-12-01T21:51:53Z",
-      "task": "T-032"
+      "last_seen": "2026-12-02T20:10:28Z",
+      "task": "T-034"
     },
     "agent-vm-791": {
       "last_seen": "2026-12-01T21:44:35Z",
@@ -1172,11 +1172,17 @@
       ],
       "size": "L",
       "priority": 1,
-      "status": "todo",
-      "owner": null,
-      "lease_until": null,
-      "branch": "main",
-      "notes": []
+      "status": "claimed",
+      "owner": "agent-vm-696",
+      "lease_until": "2026-12-02T20:55:28Z",
+      "branch": "agent/agent-vm-696/t-034",
+      "notes": [
+        {
+          "by": "agent-vm-696",
+          "at": "2026-12-02T20:10:28Z",
+          "text": "claimed"
+        }
+      ]
     }
   ],
   "done": [
