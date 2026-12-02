@@ -57,6 +57,17 @@ if [ ! -f "$PREFIX/libs/usr/lib/x86_64-linux-gnu/libSM.so.6" ]; then
   cd - >/dev/null
 fi
 
+# Real car models (T-019). 106 .glb files are too big for git history, so they
+# ship on the data-only `cars-pack` branch / a release and every fresh clone has
+# to download them once. Without them LA quietly builds procedural box cars.
+# Non-fatal: setup still succeeds offline. No-op when the models are present.
+if python3 "$REPO/tools/fetch_cars.py"; then
+  :
+else
+  echo "   !! real cars not restored - builds will use procedural cars."
+  echo "      retry later with:  python3 tools/fetch_cars.py"
+fi
+
 cat > "$(dirname "$0")/env.sh" <<'ENV'
 # source this before running blender
 export LD_LIBRARY_PATH="/home/user/.local/libs/usr/lib/x86_64-linux-gnu:${LD_LIBRARY_PATH:-}"

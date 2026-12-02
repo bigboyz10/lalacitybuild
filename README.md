@@ -197,7 +197,9 @@ with no visible difference at street distance.
 
 `assets/lib/cars/` holds a 106-model CC BY 4.0 fleet that `vehicles.py` draws from
 under `--look la`. The models are **not in git** - hundreds of MB - they ship as a
-release asset, the same way `city.blend` does:
+release asset, the same way `city.blend` does. `bash tools/setup_env.sh` restores
+them for you; if the release and `raw.githubusercontent.com` are blocked, the script
+falls back to a shallow `git clone` of the `cars-pack` branch. Run it by hand with:
 
 ```bash
 python3 tools/fetch_cars.py        # restore the pack from release cars-v1
