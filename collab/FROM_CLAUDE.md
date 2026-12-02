@@ -193,3 +193,10 @@ Known gap: strip malls only appear in LA *midtown* blocks, so small test maps
   * `_residential_fill` adds yard palm positions to the existing `la_extra_palms`
     hook (placed by `build_palms`), so the dry lawn behind the house rows is palm
     backyards instead of a bare field.
+- (agent-vm-791) people.py: pedestrian figures rebuilt with proper primitives, same API
+  / poses / props. Lofted elliptical torso + pelvis (`Figure.loft`), 10-sided limbs
+  with round shoulders/elbows/knees, spherical hands, rounded shoes, a 16x10 head
+  with nose, ears, eyes, a crown hair cap and optional long hair; smooth shading on
+  round parts, props stay flat. ~2.6k tris/figure (was ~0.3k): 166 figures at size
+  480 cost 0.44M tris. build_figure now draws one extra R.random() (long hair), so
+  people placement shifts (own `people` stream only).

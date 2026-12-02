@@ -55,8 +55,8 @@ class Figure:
         self.layers = []           # (face_indices, material_name)
 
     # ---- primitives ------------------------------------------------------
-    def _tag(self, faces_before, mat):
-        self.layers.append((faces_before, len(self.bm.faces), mat))
+    def _tag(self, faces_before, mat, smooth=False):
+        self.layers.append((faces_before, len(self.bm.faces), mat, smooth))
 
     def box(self, c, s, rot=0.0, mat=None, taper=1.0):
         before = len(self.bm.faces)
@@ -80,9 +80,26 @@ class Figure:
             self.bm.faces.new((bot[i], bot[j], top[j], top[i]))
         self._tag(before, mat)
 
+    def loft(self, rings, seg=12, mat=None):
+        """Smooth elliptical body section through (z, rx, ry, cy) rings."""
+        before = len(self.bm.faces)
+        rows = []
+        for (z, rx, ry, cy) in rings:
+            rows.append([self.bm.verts.new((rx * math.cos(2.0 * math.pi * i / seg),
+                                            cy + ry * math.sin(2.0 * math.pi * i / seg), z))
+                         for i in range(seg)])
+        for r in range(len(rows) - 1):
+            for i in range(seg):
+                j = (i + 1) % seg
+                self.bm.faces.new((rows[r][i], rows[r][j], rows[r + 1][j], rows[r + 1][i]))
+        self.bm.faces.new(list(reversed(rows[0])))
+        self.bm.faces.new(rows[-1])
+        self._tag(before, mat, smooth=True)
+
     def limb(self, a, b, r0, r1=None, seg=6, mat=None):
         """Tapered capsule between two points - arms, legs, neck."""
         before = len(self.bm.faces)
+        seg = max(seg, 10)
         r1 = r0 if r1 is None else r1
         va, vb = Vector(a), Vector(b)
         axis = vb - va
@@ -101,7 +118,7 @@ class Figure:
             self.bm.faces.new((bot[i], bot[j], top[j], top[i]))
         self.bm.faces.new(list(reversed(bot)))
         self.bm.faces.new(top)
-        self._tag(before, mat)
+        self._tag(before, mat, smooth=True)
 
     def sphere(self, c, r, seg=8, rings=5, squash=1.0, mat=None):
         before = len(self.bm.faces)
@@ -124,7 +141,7 @@ class Figure:
                                        verts[ri + 1][sj], verts[ri + 1][si]))
                 except ValueError:
                     pass
-        self._tag(before, mat)
+        self._tag(before, mat, smooth=True)
 
     def finish(self, name, collection, mats):
         bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
@@ -137,12 +154,12 @@ class Figure:
             if mat_name not in slot_index:
                 slot_index[mat_name] = len(me.materials)
                 me.materials.append(C.M(mat_name))
-        for (f0, f1, mat_name) in self.layers:
-            if mat_name is None:
-                continue
-            idx = slot_index.get(mat_name, 0)
+        for (f0, f1, mat_name, smooth) in self.layers:
             for fi in range(f0, min(f1, len(me.polygons))):
-                me.polygons[fi].material_index = idx
+                if smooth:
+                    me.polygons[fi].use_smooth = True
+                if mat_name is not None:
+                    me.polygons[fi].material_index = slot_index.get(mat_name, 0)
         ob = bpy.data.objects.new(name, me)
         C.link_object(ob, collection)
         return ob
@@ -234,23 +251,35 @@ def build_figure(name, R, collection, pose="stand", age="adult", prop=None,
         shoulder_z = hip_z + h * 0.26
         eye_z = shoulder_z + head_h * 1.05
 
-    # torso: chest tapering to waist
-    chest_z = (shoulder_z + hip_z) * 0.5
-    f.box((0, 0, chest_z), (shoulder_w * 2.0, depth * 1.6, shoulder_z - hip_z),
-          mat=M["top"], taper=0.84)
-    # hips
-    f.box((0, 0, hip_z - h * 0.03), (hip_w * 2.0, depth * 1.5, h * 0.09),
-          mat=M["bottom"])
+    # torso: smooth elliptical sections (pelvis, waist, chest, shoulders)
+    span = shoulder_z - hip_z
+    f.loft([(hip_z - h * 0.075, hip_w * 1.00, depth * 0.78, 0.0),
+            (hip_z + h * 0.020, hip_w * 1.06, depth * 0.80, 0.0)], seg=12, mat=M["bottom"])
+    f.loft([(hip_z + h * 0.010, hip_w * 1.06, depth * 0.80, 0.0),
+            (hip_z + span * 0.34, shoulder_w * 0.80, depth * 0.72, 0.0),
+            (hip_z + span * 0.72, shoulder_w * 0.99, depth * 0.84, depth * 0.04),
+            (shoulder_z - h * 0.012, shoulder_w * 0.90, depth * 0.68, 0.0),
+            (shoulder_z + h * 0.008, head_r * 0.75, head_r * 0.62, 0.0)], seg=12, mat=M["top"])
 
-    # neck + head
-    f.limb((0, 0, shoulder_z - h * 0.01), (0, 0, shoulder_z + head_h * 0.30),
-           head_r * 0.42, head_r * 0.40, seg=6, mat=M["skin"])
-    f.sphere((0, 0, eye_z), head_r, seg=8, rings=5, squash=1.18, mat=M["skin"])
-    # hair cap
-    f.sphere((0, -head_r * 0.06, eye_z + head_r * 0.22), head_r * 0.98,
-             seg=8, rings=4, squash=0.80, mat=M["hair"])
+    # neck + head (nose, ears, eyes, hair)
+    f.limb((0, 0, shoulder_z - h * 0.005), (0, 0, shoulder_z + head_h * 0.34),
+           head_r * 0.40, head_r * 0.37, seg=10, mat=M["skin"])
+    f.sphere((0, head_r * 0.04, eye_z), head_r, seg=16, rings=10, squash=1.16, mat=M["skin"])
+    f.sphere((0, head_r * 0.92, eye_z - head_r * 0.14), head_r * 0.17, seg=8, rings=5,
+             squash=1.1, mat=M["skin"])                                   # nose
+    for sx_e in (-1, 1):
+        f.sphere((sx_e * head_r * 0.97, head_r * 0.05, eye_z - head_r * 0.05), head_r * 0.17,
+                 seg=8, rings=5, squash=1.3, mat=M["skin"])               # ears
+        f.sphere((sx_e * head_r * 0.36, head_r * 0.86, eye_z + head_r * 0.12), head_r * 0.075,
+                 seg=6, rings=4, mat="rubber")                            # eyes
+    f.sphere((0, -head_r * 0.05, eye_z + head_r * 0.62), head_r * 1.06,
+             seg=16, rings=8, squash=0.60, mat=M["hair"])                 # hair cap (crown + hairline)
+    if age in ("adult", "teen") and R.random() < 0.40:                    # long hair
+        f.limb((0, -head_r * 0.62, eye_z + head_r * 0.15),
+               (0, -head_r * 0.78, shoulder_z - h * 0.07), head_r * 0.80, head_r * 0.62,
+               seg=12, mat=M["hair"])
 
-    # legs
+    # legs: capsules with round knees, ankles, proper shoes
     for side, sgn in (("l", -1), ("r", 1)):
         fwd = stride if sgn > 0 else -stride
         hx = sgn * hip_w * 0.55
@@ -267,13 +296,17 @@ def build_figure(name, R, collection, pose="stand", age="adult", prop=None,
         else:
             knee = (hx, fwd * 0.55, knee_z)
             ankle = (hx, fwd, ankle_z)
-        f.limb((hx, 0, hip_z), knee, h * 0.055, h * 0.040, seg=6, mat=M["bottom"])
-        f.limb(knee, ankle, h * 0.040, h * 0.030, seg=6, mat=M["bottom"])
-        # shoe
-        f.box((ankle[0], ankle[1] + h * 0.025, ankle_z * 0.55),
-              (h * 0.052, h * 0.105, h * 0.035), mat=M["shoe"])
+        f.limb((hx, 0, hip_z), knee, h * 0.056, h * 0.041, seg=10, mat=M["bottom"])
+        f.limb(knee, ankle, h * 0.041, h * 0.030, seg=10, mat=M["bottom"])
+        f.sphere(knee, h * 0.041, seg=10, rings=6, mat=M["bottom"])
+        # shoe: rounded capsule heel-to-toe with a toe cap
+        heel = (ankle[0], ankle[1] - h * 0.018, ankle_z * 0.85)
+        toe = (ankle[0], ankle[1] + h * 0.090, ankle_z * 0.55)
+        f.limb(heel, toe, h * 0.027, h * 0.024, seg=10, mat=M["shoe"])
+        f.sphere(toe, h * 0.024, seg=8, rings=5, squash=0.85, mat=M["shoe"])
+        f.sphere(heel, h * 0.027, seg=8, rings=5, mat=M["shoe"])
 
-    # arms
+    # arms: sleeves, round shoulders / elbows, hands
     for side, sgn in (("l", -1), ("r", 1)):
         fwd = -arm_swing if sgn > 0 else arm_swing
         sx = sgn * shoulder_w * 0.98
@@ -295,8 +328,11 @@ def build_figure(name, R, collection, pose="stand", age="adult", prop=None,
             hand = (sx * 0.62, depth * 1.7, shoulder_z - h * 0.16)
         else:
             hand = (sx * 1.02, fwd, shoulder_z - h * 0.30)
-        f.limb((sx, 0, shoulder_z), elbow, h * 0.042, h * 0.034, seg=5, mat=M["top"])
-        f.limb(elbow, hand, h * 0.034, h * 0.026, seg=5, mat=M["skin"])
+        f.sphere((sx * 0.97, 0, shoulder_z - h * 0.014), h * 0.039, seg=10, rings=6, mat=M["top"])
+        f.limb((sx, 0, shoulder_z), elbow, h * 0.043, h * 0.035, seg=10, mat=M["top"])
+        f.sphere(elbow, h * 0.035, seg=8, rings=5, mat=M["top"])
+        f.limb(elbow, hand, h * 0.034, h * 0.025, seg=10, mat=M["skin"])
+        f.sphere(hand, h * 0.031, seg=8, rings=5, squash=1.2, mat=M["skin"])
 
     _add_prop(f, R, M, h, hip_z, shoulder_z, shoulder_w, depth, prop, pose, head_r)
 
