@@ -200,3 +200,23 @@ Known gap: strip malls only appear in LA *midtown* blocks, so small test maps
   round parts, props stay flat. ~2.6k tris/figure (was ~0.3k): 166 figures at size
   480 cost 0.44M tris. build_figure now draws one extra R.random() (long hair), so
   people placement shifts (own `people` stream only).
+
+## 2026-12-02 — T-034 realism pass (agent-vm-696)
+
+- New `realism.py`, last pipeline step (`--no-realism` / `CONFIG["realism"]` to skip). It
+  post-processes whatever each material finally is, so it survives `assets_pbr` rebuilding
+  node trees (that module `nodes.clear()`s the bound materials, which is why this is NOT in
+  `make_pbr`). Idempotent: tags materials `realism_weathered` / `realism_glass`.
+  1. Weathering splice into Base Color: AO grime, rain-stain streaks (noise stretched along Z)
+     on walls, and Bevel-node edge wear. 46 materials at size 320 (stucco / plaster /
+     concrete / brick / stone / curb / trim, AO+edge only on roof / pavement / asphalt / metal).
+  2. `glass*` (13 mats): clear-coat reflection layer + smudge variation on roughness.
+  3. Cycles light paths: transmission 8/12 bounces, adaptive sampling, OIDN, indirect clamp 8.
+  4. Compositor: fog-glow bloom, slight lens dispersion, vignette.
+- Cost: AO + Bevel nodes add ~30% to a street-level Cycles render (148 s vs 114 s at 10 spp,
+  1280x720, CPU); sample counts scale down for `preview`. No geometry added.
+- Real cars: a fresh clone builds procedural boxes until `python3 tools/fetch_cars.py` runs
+  (setup_env.sh does it). That alone was the biggest street-level jump; scene is ~3.8M tris
+  with the fleet at la@240.
+- Not done / next for Tomb Raider-level: higher-res HDRI (assets/hdri is 1k), real displacement
+  on facades, per-window dirt under sills, higher-detail people, hero-prop scan assets.

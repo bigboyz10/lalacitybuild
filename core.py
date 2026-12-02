@@ -44,6 +44,7 @@ CONFIG = {
     "samples_render": 64,     # cycles samples for a normal --render pass
     "look": "la",             # la (Los Angeles) | nyc (the original dense, dark city)
     "time": None,             # day | golden | night ; None -> day for la, night for nyc
+    "realism": True,          # T-034 final pass: weathering, physical glass, post stack
     "damage": False,          # LA look skips the decay/boarded-up pass unless asked
 }
 
@@ -105,6 +106,8 @@ def parse_argv():
             CONFIG["traffic_sim"] = False; i += 1
         elif a == "--no-textures":
             CONFIG["textures"] = False; i += 1
+        elif a == "--no-realism":
+            CONFIG["realism"] = False; i += 1
         elif a == "--engine" and nxt is not None:
             CONFIG["engine"] = nxt.lower(); i += 2
         elif a == "--samples" and nxt is not None:

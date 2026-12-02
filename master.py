@@ -45,6 +45,7 @@ PIPELINE = [
     ("lighting",   "lighting",         "build"),
     ("enhance",    "enhance",          "build"),
     ("weather",    "weather",          "build"),   # --weather wet|overcast (T-014)
+    ("realism",    "realism",          "build"),   # T-034: weathering splice, glass, post; runs last
 ]
 
 CRITIQUE = """
