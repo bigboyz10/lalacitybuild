@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-01T21:58:39Z",
+  "updated": "2026-12-02T09:33:18Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -1144,15 +1144,20 @@
       ],
       "size": "L",
       "priority": 1,
-      "status": "claimed",
+      "status": "done",
       "owner": "agent-vm-791",
-      "lease_until": "2026-12-01T22:29:35Z",
+      "lease_until": null,
       "branch": "agent/agent-vm-791/t-033",
       "notes": [
         {
           "by": "agent-vm-791",
           "at": "2026-12-01T21:44:35Z",
           "text": "claimed"
+        },
+        {
+          "by": "agent-vm-791",
+          "at": "2026-12-02T09:33:18Z",
+          "text": "LA facades are now a shell with real window openings; glass recessed into the reveal (see collab/FROM_CLAUDE.md)"
         }
       ]
     }
