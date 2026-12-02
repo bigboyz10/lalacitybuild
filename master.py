@@ -74,19 +74,17 @@ CRITIQUE = """
                         both are now real rings / frames. LA roofs vary in
                         colour and carry area-scaled equipment (roofs.py),
                         blank walls get murals, base bands and joints.
+   x Upper-floor windows -- LA buildings are a shell with real openings and the
+                        glass is recessed into the reveal (T-033, agent-vm-791).
+   x Ground beyond the sprawl -- terrain eases flush onto the apron (hills damped,
+                        tone matched), distant suburb districts thin out to ~500 m
+                        past the plate, dry scrub fills the gaps (T-031, sprawl.py).
+   x Highway         -- two-lane ramps with a dashed divider, I-10 route shields on
+                        the gantries, and the deck descends then runs at grade past
+                        both plate edges instead of stopping dead (T-032, terrain.py).
 
- STILL OPEN  (refreshed from fresh Cycles stills, T-020 / agent-vm-791):
- 1. Windows above the ground floor are glass over a dark backing, but the wall
-    mass is a solid box, so the recessed room volumes (T-004/T-013 parallax)
-    stay buried: upper-floor windows have no real depth. Fixing it properly
-    needs the facade modelled as a shell with real openings.
- 2. sprawl.py now fills the strip between the LA River and the airport with
-    houses, but that strip is small (~37 houses at size 320). Past it the plate
-    is still bare dusty ground: no scrub, lots, fences or distant suburbs, and
-    the terrain edge shows as a hard line in high aerials.
- 3. Highway: ramps are single-lane, gantry legends are text only (no route
-    shields) and the deck stops dead at both ends with no continuation.
- 4. Traffic is one frozen instant. Cars queue at reds and keep lanes, but
+ STILL OPEN  (refreshed after T-031 / T-032 / T-033):
+ 1. Traffic is one frozen instant. Cars queue at reds and keep lanes, but
     nothing is animated and ramp merges have no gap acceptance.
 ==============================================================================
 """
