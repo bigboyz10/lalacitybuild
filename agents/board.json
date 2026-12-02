@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-02T09:33:18Z",
+  "updated": "2026-12-02T20:10:26Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -1160,6 +1160,23 @@
           "text": "LA facades are now a shell with real window openings; glass recessed into the reveal (see collab/FROM_CLAUDE.md)"
         }
       ]
+    },
+    {
+      "id": "T-034",
+      "title": "Realism pass: weathering on all walls, physical glass, cinematic render/post (Tomb Raider-level look)",
+      "detail": "New late-running realism.py: splices rain streaks, AO grime and edge wear into wall/concrete/brick/stone/stucco materials (after assets_pbr rebinding), upgrades glass* to coat + dirt-variation PBR glass, raises Cycles light-path quality, and sets a compositor stack (bloom, lens dispersion, vignette).",
+      "area": [
+        "realism.py",
+        "core.py",
+        "master.py"
+      ],
+      "size": "L",
+      "priority": 1,
+      "status": "todo",
+      "owner": null,
+      "lease_until": null,
+      "branch": "main",
+      "notes": []
     }
   ],
   "done": [
