@@ -703,17 +703,20 @@ def build():
         for _ in range(count):
             edge = R.randint(0, 3)
             inset = R.uniform(0.9, sw - 0.7)
+            # The sidewalk lies INSIDE the block rectangle (edge .. edge + sidewalk
+            # width, then the building setback). It used to be placed outside,
+            # which is the parking / traffic lane: most pedestrians stood in the road.
             if edge == 0:
-                x = cx + R.uniform(-bw * 0.5, bw * 0.5); y = cy - bh * 0.5 - inset
+                x = cx + R.uniform(-bw * 0.5, bw * 0.5); y = cy - bh * 0.5 + inset
                 rot = R.gauss(math.pi * 0.5, 0.5)
             elif edge == 1:
-                x = cx + R.uniform(-bw * 0.5, bw * 0.5); y = cy + bh * 0.5 + inset
+                x = cx + R.uniform(-bw * 0.5, bw * 0.5); y = cy + bh * 0.5 - inset
                 rot = R.gauss(-math.pi * 0.5, 0.5)
             elif edge == 2:
-                x = cx - bw * 0.5 - inset; y = cy + R.uniform(-bh * 0.5, bh * 0.5)
+                x = cx - bw * 0.5 + inset; y = cy + R.uniform(-bh * 0.5, bh * 0.5)
                 rot = R.gauss(0.0, 0.5)
             else:
-                x = cx + bw * 0.5 + inset; y = cy + R.uniform(-bh * 0.5, bh * 0.5)
+                x = cx + bw * 0.5 - inset; y = cy + R.uniform(-bh * 0.5, bh * 0.5)
                 rot = R.gauss(math.pi, 0.5)
 
             v = _pick(R, variants, poses=("walk", "stand", "phone", "push"))
@@ -732,10 +735,20 @@ def build():
     # --- conversation groups: people actually facing each other ----------
     groups = int(10 * density)
     for _ in range(groups):
-        gx = R.uniform(-half * 0.92, half * 0.92)
-        gy = R.uniform(-half * 0.92, half * 0.92)
         size = R.choice([2, 2, 3, 3, 4])
         radius = 0.45 + 0.17 * size
+        # on a sidewalk (they used to be dropped anywhere: roads, inside buildings)
+        gb = R.choice(plan["blocks"])
+        ge = R.randint(0, 3)
+        mid = sw * 0.5
+        if ge == 0:
+            gx = gb["cx"] + R.uniform(-gb["w"] * 0.45, gb["w"] * 0.45); gy = gb["cy"] - gb["h"] * 0.5 + mid
+        elif ge == 1:
+            gx = gb["cx"] + R.uniform(-gb["w"] * 0.45, gb["w"] * 0.45); gy = gb["cy"] + gb["h"] * 0.5 - mid
+        elif ge == 2:
+            gx = gb["cx"] - gb["w"] * 0.5 + mid; gy = gb["cy"] + R.uniform(-gb["h"] * 0.45, gb["h"] * 0.45)
+        else:
+            gx = gb["cx"] + gb["w"] * 0.5 - mid; gy = gb["cy"] + R.uniform(-gb["h"] * 0.45, gb["h"] * 0.45)
         start = R.uniform(0.0, math.tau)
         for k in range(size):
             ang = start + math.tau * k / size + R.gauss(0.0, 0.10)
@@ -750,11 +763,11 @@ def build():
     for it in plan["intersections"]:
         if R.random() > 0.55:
             continue
-        kerb = it["w"] * 0.5 + R.uniform(1.2, 2.6)
+        hw, hh = it["w"] * 0.5, it.get("h", it["w"]) * 0.5
         for _ in range(R.randint(2, 6)):
-            ang = R.uniform(0, math.tau)
-            px = it["x"] + math.cos(ang) * kerb
-            py = it["y"] + math.sin(ang) * kerb
+            # one of the four corner sidewalks (beyond both roads' half-widths)
+            px = it["x"] + R.choice((-1, 1)) * (hw + R.uniform(0.7, sw - 0.6))
+            py = it["y"] + R.choice((-1, 1)) * (hh + R.uniform(0.7, sw - 0.6))
             # people waiting to cross face the road, not random directions
             facing = math.atan2(it["y"] - py, it["x"] - px) + R.gauss(0.0, 0.35)
             v = _pick(R, variants, poses=("stand", "phone", "push", "wheelchair"))

@@ -245,3 +245,11 @@ Known gap: strip malls only appear in LA *midtown* blocks, so small test maps
   pixels because the cloth texture also holds hands/neck (skin tone applied there).
   Licence of male02/female02 is NOT verified: check upstream before shipping a product.
   Cost: 173 figures ~0.66M tris at size 480 (scene ~11.6M).
+- (agent-vm-791) people.py PLACEMENT BUG: the sidewalk is INSIDE the block rect
+  (edge .. edge+3.2 m), but pedestrians were placed OUTSIDE it, i.e. in the parking /
+  traffic lane. Conversation groups were dropped anywhere in the city (roads, inside
+  buildings); crossing clusters used a circle through the junction. Measured with a
+  ray-cast under every person (size 320): asphalt 47/89 -> 4/103, sidewalk 5 -> 57.
+  Fixed: sidewalk spots use edge +/- inset; groups sit on a random block's sidewalk;
+  crossing waiters stand on the four corner sidewalks (hw/hh from it["w"]/it["h"]).
+  Other modules that offset from block edges should be checked for the same sign.
