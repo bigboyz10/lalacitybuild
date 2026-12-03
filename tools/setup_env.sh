@@ -68,6 +68,16 @@ else
   echo "      retry later with:  python3 tools/fetch_cars.py"
 fi
 
+# Realistic pedestrians (people.py): two clothed, textured human figures fetched
+# straight from upstream (three.js examples) into assets/lib/people/, gitignored.
+# Non-fatal: without them people.py builds the procedural figures.
+if python3 "$REPO/tools/fetch_people.py"; then
+  :
+else
+  echo "   !! realistic people not downloaded - builds will use procedural figures."
+  echo "      retry later with:  python3 tools/fetch_people.py"
+fi
+
 cat > "$(dirname "$0")/env.sh" <<'ENV'
 # source this before running blender
 export LD_LIBRARY_PATH="/home/user/.local/libs/usr/lib/x86_64-linux-gnu:${LD_LIBRARY_PATH:-}"

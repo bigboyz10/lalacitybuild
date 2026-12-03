@@ -492,6 +492,180 @@ def _dup(src, name, collection, loc, rot, scale=1.0):
     return ob
 
 
+# -----------------------------------------------------------------------------
+# Realistic pedestrians: real clothed, textured human models (assets/lib/people,
+# fetched by tools/fetch_people.py). Static, one mid-stride / standing pose each;
+# variety comes from recolouring clothes / skin / hair and mirroring the stride.
+# Children, seated, cycling and wheelchair figures stay procedural.
+# -----------------------------------------------------------------------------
+_PEOPLE_DIR = os.path.join(_HERE, "assets", "lib", "people")
+_REAL_HEIGHT = {"male02": 1.78, "female02": 1.66}
+# clothes: (target colour or None, value boost)   skin: (saturation, value)   hair: same
+_REAL_CLOTH = [(None, 1.0), ((0.10, 0.16, 0.34), 1.7), ((0.46, 0.10, 0.12), 1.6),
+               ((0.62, 0.55, 0.42), 3.3), ((0.86, 0.86, 0.82), 4.2), ((0.20, 0.36, 0.22), 1.9),
+               ((0.15, 0.45, 0.60), 2.3), ((0.72, 0.20, 0.20), 2.7), ((0.90, 0.74, 0.20), 3.1),
+               ((0.35, 0.30, 0.28), 1.8)]
+_REAL_SKIN = [(0.72, 1.22), (0.85, 1.08), (1.0, 0.95), (1.0, 0.62), (0.9, 0.40)]
+_REAL_HAIR = [(1.0, 1.0), (1.0, 0.45), (0.7, 2.4), (0.05, 2.0), (1.0, 0.28)]
+
+
+def _real_class(mat):
+    """skin / hair / cloth, from the texture file name (same split in both models)."""
+    name = ""
+    if mat is not None and mat.use_nodes:
+        for n in mat.node_tree.nodes:
+            if n.type == "TEX_IMAGE" and n.image:
+                name = os.path.basename(n.image.filepath or n.image.name).lower()
+    if "orig_02" in name or name.startswith("02_-_"):
+        return "skin"
+    if name.startswith("01_-_"):
+        return "hair"
+    return "cloth"
+
+
+def _real_tinted(mat, cls, params, skin=None):
+    """Recoloured copy of a material.
+
+    cloth: the cloth texture also holds the hands / neck, so the tint is masked to
+    LOW-saturation (fabric) pixels and the chosen skin tone is applied to the rest.
+    """
+    m = mat.copy()
+    if not m.use_nodes:
+        return m
+    nt = m.node_tree
+    tex = next((n for n in nt.nodes if n.type == "TEX_IMAGE"), None)
+    bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+    if tex is None or bsdf is None:
+        return m
+    for lk in list(nt.links):
+        if lk.to_node == bsdf and lk.to_socket.name == "Base Color":
+            nt.links.remove(lk)
+
+    def hsv_node(sat, val):
+        h = nt.nodes.new("ShaderNodeHueSaturation")
+        h.inputs["Hue"].default_value = 0.5
+        h.inputs["Saturation"].default_value = sat
+        h.inputs["Value"].default_value = val
+        nt.links.new(tex.outputs["Color"], h.inputs["Color"])
+        return h
+
+    if cls == "cloth":
+        target, val = params
+        tinted = hsv_node(1.0, val)
+        last = tinted
+        if target is not None:
+            mix = nt.nodes.new("ShaderNodeMixRGB")
+            mix.blend_type = "COLOR"
+            mix.inputs["Fac"].default_value = 0.85
+            mix.inputs["Color2"].default_value = (target[0], target[1], target[2], 1.0)
+            nt.links.new(tinted.outputs["Color"], mix.inputs["Color1"])
+            last = mix
+        sk = hsv_node(skin[0], skin[1])                    # skin-coloured pixels
+        sep = nt.nodes.new("ShaderNodeSeparateColor")
+        sep.mode = "HSV"
+        nt.links.new(tex.outputs["Color"], sep.inputs["Color"])
+        rng_n = nt.nodes.new("ShaderNodeMapRange")
+        rng_n.clamp = True
+        rng_n.inputs["From Min"].default_value = 0.10
+        rng_n.inputs["From Max"].default_value = 0.30
+        rng_n.inputs["To Min"].default_value = 1.0          # fabric -> tinted
+        rng_n.inputs["To Max"].default_value = 0.0          # skin   -> skin tone
+        nt.links.new(sep.outputs["Green"], rng_n.inputs["Value"])
+        fin = nt.nodes.new("ShaderNodeMixRGB")
+        nt.links.new(rng_n.outputs["Result"], fin.inputs["Fac"])
+        nt.links.new(sk.outputs["Color"], fin.inputs["Color1"])
+        nt.links.new(last.outputs["Color"], fin.inputs["Color2"])
+        last = fin
+    else:
+        sat, val = params
+        last = hsv_node(sat, val)
+    nt.links.new(last.outputs["Color"], bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = 0.78
+    for key in ("Specular IOR Level", "Specular"):
+        if key in bsdf.inputs:
+            bsdf.inputs[key].default_value = 0.15
+    return m
+
+
+def _real_base(name):
+    """One OBJ figure as a single mesh: metres, feet on z=0, centred, front +y."""
+    path = os.path.join(_PEOPLE_DIR, name, name + ".obj")
+    if not os.path.exists(path):
+        return None
+    before = set(bpy.data.objects)
+    bpy.ops.wm.obj_import(filepath=path, forward_axis="NEGATIVE_Z", up_axis="Y")
+    new = [o for o in bpy.data.objects if o not in before and o.type == "MESH"]
+    if not new:
+        return None
+    with bpy.context.temp_override(active_object=new[0], object=new[0],
+                                   selected_objects=new, selected_editable_objects=new):
+        bpy.ops.object.join()
+    ob = new[0]
+    me = ob.data
+    me.transform(ob.matrix_world)
+    ob.matrix_world = Matrix.Identity(4)
+    zs = [v.co.z for v in me.vertices]
+    xs = [v.co.x for v in me.vertices]
+    ys = [v.co.y for v in me.vertices]
+    zmin, zmax = min(zs), max(zs)
+    sc = _REAL_HEIGHT[name] / (zmax - zmin)
+    cx, cy = (min(xs) + max(xs)) * 0.5, (min(ys) + max(ys)) * 0.5
+    me.transform(Matrix.Scale(sc, 4) @ Matrix.Rotation(math.pi, 4, "Z")
+                 @ Matrix.Translation((-cx, -cy, -zmin)))
+    me.update()
+    return ob
+
+
+def _real_variants(R, collection, n=24):
+    """Recoloured / mirrored copies of the real figures, as people.py variants."""
+    try:
+        bases = [b for b in (_real_base("male02"), _real_base("female02")) if b is not None]
+    except Exception as exc:                                  # never break the build
+        print("  !! real people failed to load: {}".format(exc))
+        return []
+    if not bases:
+        print("  real people: not downloaded (python3 tools/fetch_people.py); "
+              "using procedural figures")
+        return []
+    cache = {}
+    out = []
+    for i in range(n):
+        base = bases[i % len(bases)]
+        cloth = R.choice(_REAL_CLOTH)
+        skin = R.choice(_REAL_SKIN)
+        hair = R.choice(_REAL_HAIR)
+        me = base.data.copy()
+        for si, slot in enumerate(base.material_slots):
+            src = slot.material
+            cls = _real_class(src)
+            params = {"cloth": cloth, "skin": skin, "hair": hair}[cls]
+            key = (src.name, cls, repr(params), repr(skin))
+            if key not in cache:
+                cache[key] = _real_tinted(src, cls, params, skin)
+            me.materials[si] = cache[key]
+        if R.random() < 0.5:                                  # mirror the stride
+            me.transform(Matrix.Scale(-1.0, 4, (1.0, 0.0, 0.0)))
+            me.flip_normals()
+        ob = bpy.data.objects.new("Person_src_real_{:02d}".format(i), me)
+        C.link_object(ob, collection)
+        ob.hide_render = True
+        ob.hide_viewport = True
+        out.append({"ob": ob, "pose": "walk", "age": "adult", "prop": None,
+                    "weight": 60.0 / n})
+        out.append({"ob": ob, "pose": "stand", "age": "adult", "prop": None,
+                    "weight": 30.0 / n})
+    for ob in bases:
+        bpy.data.objects.remove(ob, do_unlink=True)
+    for img in bpy.data.images:                               # keep city.blend portable
+        if img.source == "FILE" and not img.packed_file:
+            try:
+                img.pack()
+            except Exception:
+                pass
+    print("  real people: {} recoloured figures from {} models".format(n, len(bases)))
+    return out
+
+
 def build():
     R = rng("people")
     plan = plan_city()
@@ -499,6 +673,7 @@ def build():
     src_col = C.col("CITY_People_src")
 
     variants = _variants(R, src_col)
+    variants += _real_variants(R, src_col)
     half = plan["half"]
     sw = U["sidewalk"]
     density = CONFIG.get("density", 0.8)

@@ -234,3 +234,14 @@ Known gap: strip malls only appear in LA *midtown* blocks, so small test maps
   `realism.post_stack`, and `_grade` returns early when `scene["realism_post"]` is set.
 - `render_export` already sets per-camera DOF (focus on the look-at target), so I did not
   add a second DOF pass.
+- (agent-vm-791) REALISTIC PEOPLE: people.py now mixes two real clothed, textured
+  human models (male02 = man in a suit, female02 = woman in a dress, ~5-6k tris,
+  from mrdoob/three.js examples/models/obj) into the adult pedestrian pool: 24
+  recoloured (suit/dress, skin tone, hair) + mirrored variants, ~60% of adult walk/
+  stand picks. Children, seated, cycling, wheelchair, push, phone figures stay
+  procedural. They are NOT committed: `tools/fetch_people.py` (run by setup_env.sh)
+  downloads them from upstream into gitignored assets/lib/people/. Missing files =
+  silent fallback to the procedural figures. Cloth tint is masked to low-saturation
+  pixels because the cloth texture also holds hands/neck (skin tone applied there).
+  Licence of male02/female02 is NOT verified: check upstream before shipping a product.
+  Cost: 173 figures ~0.66M tris at size 480 (scene ~11.6M).

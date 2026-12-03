@@ -207,6 +207,16 @@ python3 tools/fleet_mix.py         # audit the LA fleet mix
 python3 tools/pack_cars.py         # (pack holder) rebuild the release asset
 ```
 
+### Realistic people
+
+`people.py` mixes two real clothed, textured human models (a man in a suit, a woman
+in a dress; recoloured and mirrored into ~24 variants) into the adult pedestrian
+pool. Children, seated, cycling and wheelchair figures stay procedural. The models
+come straight from the three.js examples folder and are never committed or
+repacked: `bash tools/setup_env.sh` runs `python3 tools/fetch_people.py`, which
+writes them to `assets/lib/people/` (gitignored). Without them the build falls back
+to the procedural figures.
+
 Without the pack the build still works: LA falls back to procedural cars and
 `real_cars.py` prints a warning naming the command that restores the fleet.
 

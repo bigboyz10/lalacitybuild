@@ -59,3 +59,7 @@ assets/models/
 # ignored on purpose - 106 car models is hundreds of MB. They ship as the
 # cars_pack.zip release asset: tools/pack_cars.py builds it, tools/fetch_cars.py
 # restores it. That gap is why the first 24 "committed" models never arrived.
+
+# realistic pedestrians (people.py): downloaded from upstream by tools/fetch_people.py,
+# never committed (their licence is not ours to redistribute)
+assets/lib/people/
