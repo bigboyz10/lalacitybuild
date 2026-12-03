@@ -643,6 +643,9 @@ def _real_variants(R, collection, n=24):
             if key not in cache:
                 cache[key] = _real_tinted(src, cls, params, skin)
             me.materials[si] = cache[key]
+        # body-shape variation: height and build, so the crowd has different silhouettes
+        w_, h_ = R.uniform(0.90, 1.12), R.uniform(0.94, 1.07)
+        me.transform(Matrix.Diagonal((w_, w_, h_, 1.0)))
         if R.random() < 0.5:                                  # mirror the stride
             me.transform(Matrix.Scale(-1.0, 4, (1.0, 0.0, 0.0)))
             me.flip_normals()
