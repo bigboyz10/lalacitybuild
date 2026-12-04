@@ -696,8 +696,8 @@ def build():
         cx, cy = blk["cx"], blk["cy"]
         bw, bh = blk["w"], blk["h"]
         district = blk.get("district", "midtown")
-        base = {"downtown": 15, "midtown": 10, "waterfront": 7,
-                "residential": 6, "industrial": 3}.get(district, 7)
+        base = {"downtown": 32, "midtown": 22, "waterfront": 12,
+                "residential": 10, "industrial": 4}.get(district, 8)
         count = int(base * density * R.uniform(0.55, 1.45))
 
         for _ in range(count):
@@ -719,6 +719,8 @@ def build():
                 x = cx + bw * 0.5 - inset; y = cy + R.uniform(-bh * 0.5, bh * 0.5)
                 rot = R.gauss(math.pi, 0.5)
 
+            if R.random() < 0.5:
+                rot += math.pi            # walkers go both ways along a sidewalk
             v = _pick(R, variants, poses=("walk", "stand", "phone", "push"))
             if not put(v, x, y, rot):
                 continue

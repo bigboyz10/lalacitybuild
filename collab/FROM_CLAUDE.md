@@ -253,3 +253,9 @@ Known gap: strip malls only appear in LA *midtown* blocks, so small test maps
   Fixed: sidewalk spots use edge +/- inset; groups sit on a random block's sidewalk;
   crossing waiters stand on the four corner sidewalks (hw/hh from it["w"]/it["h"]).
   Other modules that offset from block edges should be checked for the same sign.
+- (agent-vm-791) people density + flow: per-block base counts raised (downtown 32,
+  midtown 22, waterfront 12, residential 10, industrial 4) and sidewalk walkers now go
+  both directions (50% rot += pi). Size 480: 237 figures, ~0.9M tris, scene ~11.8M.
+  Audit: ground-surface ray-cast under every small street object (lights, signs,
+  props, manholes, drains) found no other placement bugs; weeds/moss on asphalt are
+  gutter grime, animals on roofs are birds.
