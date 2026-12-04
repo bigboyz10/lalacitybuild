@@ -266,3 +266,11 @@ Known gap: strip malls only appear in LA *midtown* blocks, so small test maps
   Honda 9% ..., exotics <3% (was ~25% uniform). `tools/regress.py --size 200` passes
   every functional check (no `!!`, all collections, byte-identical on re-run); only the
   triangle bands were stale, so the baseline was re-recorded (--update) at size 200.
+- (agent-vm-791) assets_models.py PLACEMENT BUG (same sign error as people.py): street
+  trees, verge planting and street furniture were offset OUTSIDE the block edge (the
+  parking / traffic lane) and "weeds in pavement cracks" were scattered over the whole
+  map. All now use the sidewalk inside the block edge (edge +/- off, sidewalk = 0..sw).
+  Ground audit (ray-cast under 60 objects per kind, size 320): weeds on asphalt 44/60 ->
+  sidewalk 53/60, grass sidewalk 52/60, ferns sidewalk 39/60. NYC look changes slightly
+  too (street trees were in the road there as well). regress --size 200: PASS, both
+  looks deterministic. My earlier "weeds on asphalt = gutter grime" call was wrong.

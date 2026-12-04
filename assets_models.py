@@ -231,14 +231,16 @@ def build():
             for i in range(count):
                 t = (i + 0.5) / max(1, count) - 0.5
                 off = sw * 0.55
+                # The sidewalk is INSIDE the block rectangle (edge .. edge + sw); the
+                # old "+/- off" put these in the parking / traffic lane.
                 if edge == 0:
-                    x, y = cx + bw * t, cy - bh * 0.5 - off
+                    x, y = cx + bw * t, cy - bh * 0.5 + off
                 elif edge == 1:
-                    x, y = cx + bw * t, cy + bh * 0.5 + off
+                    x, y = cx + bw * t, cy + bh * 0.5 - off
                 elif edge == 2:
-                    x, y = cx - bw * 0.5 - off, cy + bh * t
+                    x, y = cx - bw * 0.5 + off, cy + bh * t
                 else:
-                    x, y = cx + bw * 0.5 + off, cy + bh * t
+                    x, y = cx + bw * 0.5 - off, cy + bh * t
                 if R.random() < 0.80:
                     put(big_trees or saplings, x, y, spread=0.5,
                         scale=R.uniform(0.80, 1.25))
@@ -252,10 +254,10 @@ def build():
             t = R.uniform(-0.48, 0.48)
             if edge in (0, 1):
                 x = cx + bw * t
-                y = cy + (bh * 0.5 + sw * 0.8) * (1 if edge else -1)
+                y = cy + (bh * 0.5 - sw * 0.8) * (1 if edge else -1)
             else:
                 y = cy + bh * t
-                x = cx + (bw * 0.5 + sw * 0.8) * (1 if edge == 3 else -1)
+                x = cx + (bw * 0.5 - sw * 0.8) * (1 if edge == 3 else -1)
             put(grass + weeds + flowers, x, y, spread=0.7, scale=R.uniform(0.7, 1.4))
 
         # street furniture
@@ -264,10 +266,10 @@ def build():
             t = R.uniform(-0.42, 0.42)
             if edge in (0, 1):
                 x = cx + bw * t
-                y = cy + (bh * 0.5 + sw * 0.5) * (1 if edge else -1)
+                y = cy + (bh * 0.5 - sw * 0.5) * (1 if edge else -1)
             else:
                 y = cy + bh * t
-                x = cx + (bw * 0.5 + sw * 0.5) * (1 if edge == 3 else -1)
+                x = cx + (bw * 0.5 - sw * 0.5) * (1 if edge == 3 else -1)
             put(street, x, y)
 
         if district == "industrial":
@@ -307,9 +309,20 @@ def build():
         put(grass + weeds + shrubs, x, y, scale=R.uniform(0.8, 1.5))
 
     # ---- weeds in pavement cracks everywhere -----------------------------
+    # (they used to be scattered over the whole map: roads, roofs, building interiors)
     for _ in range(int(120 * density)):
-        put(weeds + grass, R.uniform(-half, half), R.uniform(-half, half),
-            scale=R.uniform(0.5, 1.0))
+        wb = R.choice(plan["blocks"])
+        we = R.randint(0, 3)
+        wo = R.uniform(0.2, sw - 0.2)
+        if we == 0:
+            wx, wy = wb["cx"] + R.uniform(-wb["w"] * 0.5, wb["w"] * 0.5), wb["cy"] - wb["h"] * 0.5 + wo
+        elif we == 1:
+            wx, wy = wb["cx"] + R.uniform(-wb["w"] * 0.5, wb["w"] * 0.5), wb["cy"] + wb["h"] * 0.5 - wo
+        elif we == 2:
+            wx, wy = wb["cx"] - wb["w"] * 0.5 + wo, wb["cy"] + R.uniform(-wb["h"] * 0.5, wb["h"] * 0.5)
+        else:
+            wx, wy = wb["cx"] + wb["w"] * 0.5 - wo, wb["cy"] + R.uniform(-wb["h"] * 0.5, wb["h"] * 0.5)
+        put(weeds + grass, wx, wy, scale=R.uniform(0.5, 1.0))
 
     # ---- rooftop plant --------------------------------------------------
     for ob in [o for o in bpy.data.objects if o.name.startswith("RoofDeck")]:
