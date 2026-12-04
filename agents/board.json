@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-04T10:30:15Z",
+  "updated": "2026-12-04T10:30:21Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -714,9 +714,9 @@
       ],
       "size": "L",
       "priority": 1,
-      "status": "in_progress",
+      "status": "done",
       "owner": "agent-la-fleet",
-      "lease_until": "2026-11-29T20:30:17Z",
+      "lease_until": null,
       "branch": "main",
       "notes": [
         {
@@ -743,6 +743,11 @@
           "by": "agent-opus-la",
           "at": "2026-11-29T19:45:17Z",
           "text": "batch 3 DONE: hessian_380 burlap -> fabric_weave set; awnings now desaturate the weave then raw-palette-tint (0cb434d0, f4a3f091). Added desat param to build_textured_material. REMOVED the earlier orange 'fabric' scan (mean RGB 206,102,4) - raw tint on it muddied awning colours; superseded by neutral hessian. Library 22 sets. Next: transport/water CODE."
+        },
+        {
+          "by": "agent-vm-791",
+          "at": "2026-12-04T10:30:21Z",
+          "text": "Pack ships via cars-pack branch + fetch_cars.py; la@200 3.03M tris (LOD tiers hold the budget); buildings healthy; fleet mix by weight (exotics <3%); regress passes, baseline re-recorded. See collab/FROM_CLAUDE.md"
         }
       ],
       "depends_on": []
