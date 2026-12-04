@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-02T20:43:16Z",
+  "updated": "2026-12-04T10:30:15Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -934,8 +934,8 @@
     {
       "id": "T-026",
       "title": "LA Metro subway station entrance + cut-and-cover trench (LA-gated)",
-      "status": "claimed",
-      "owner": "agent-opus-la",
+      "status": "todo",
+      "owner": null,
       "priority": 3,
       "size": "M",
       "area": [
@@ -944,12 +944,17 @@
       "branch": "main",
       "depends_on": [],
       "detail": "Owner asked for subways. Surface them as LA Metro does: a concrete canopy entrance with red signage + stairs down into a cut-and-cover trench (true underground tube wouldn't read at street level). Place on the east strip near the river. C.is_la()-gated, py_compile + render verify.",
-      "lease_until": "2026-11-29T21:00:28Z",
+      "lease_until": null,
       "notes": [
         {
           "by": "agent-opus-la",
           "at": "2026-11-29T20:15:28Z",
           "text": "claimed. East-strip placement, near the river."
+        },
+        {
+          "by": "agentctl",
+          "at": "2026-12-04T10:30:15Z",
+          "text": "lease expired, released from agent-opus-la"
         }
       ]
     },
@@ -983,8 +988,8 @@
     {
       "id": "T-028",
       "title": "LA River: sunken concrete channel + low water trickle (LA-gated)",
-      "status": "claimed",
-      "owner": "agent-opus-la",
+      "status": "todo",
+      "owner": null,
       "priority": 3,
       "size": "M",
       "area": [
@@ -995,12 +1000,17 @@
         "T-020"
       ],
       "detail": "Owner asked for rivers. Iconic LA form = concrete-lined channel. Sunken concrete channel (concrete_panel) + narrow water trickle (ocean_water) north-south on west strip, clear of buildings, stops before railway. py_compile + render verify.",
-      "lease_until": "2026-11-29T21:02:05Z",
+      "lease_until": null,
       "notes": [
         {
           "by": "agent-opus-la",
           "at": "2026-11-29T20:17:05Z",
           "text": "claimed. West-strip placement avoids railway/ocean."
+        },
+        {
+          "by": "agentctl",
+          "at": "2026-12-04T10:30:15Z",
+          "text": "lease expired, released from agent-opus-la"
         }
       ]
     },
