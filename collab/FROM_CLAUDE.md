@@ -259,3 +259,10 @@ Known gap: strip malls only appear in LA *midtown* blocks, so small test maps
   Audit: ground-surface ray-cast under every small street object (lights, signs,
   props, manholes, drains) found no other placement bugs; weeds/moss on asphalt are
   gutter grime, animals on roofs are birds.
+- (agent-vm-791) T-019 closed. Verified with a build-capable sandbox: (1) pack ships via
+  tools/fetch_cars.py + `cars-pack` branch; (2) triangle budget holds: la@200 = 3.03M tris
+  (T-019 projected 15.9M; LOD tiers work), nyc@200 = 3.06M; (3) buildings pass is healthy
+  (CITY_Buildings full); (4) fleet mix by weight: Toyota 18%, Ford 12%, Nissan 9%,
+  Honda 9% ..., exotics <3% (was ~25% uniform). `tools/regress.py --size 200` passes
+  every functional check (no `!!`, all collections, byte-identical on re-run); only the
+  triangle bands were stale, so the baseline was re-recorded (--update) at size 200.
