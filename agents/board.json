@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-04T10:30:21Z",
+  "updated": "2026-12-05T07:30:44Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -1211,6 +1211,11 @@
           "by": "agent-vm-696",
           "at": "2026-12-02T20:43:16Z",
           "text": "follow-up: clouds + grade merge (render_export._grade no longer wipes the realism compositor stack)"
+        },
+        {
+          "by": "agent-vm-696",
+          "at": "2026-12-05T07:30:44Z",
+          "text": "people pass: ground_people snap, neck fix, face detail, person shaders. regress la+nyc pass."
         }
       ]
     }
