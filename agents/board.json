@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-05T07:30:44Z",
+  "updated": "2026-12-05T11:24:00Z",
   "lease_minutes": 45,
   "policy": {
     "main_is_shared": true,
@@ -1218,6 +1218,21 @@
           "text": "people pass: ground_people snap, neck fix, face detail, person shaders. regress la+nyc pass."
         }
       ]
+    },
+    {
+      "id": "T-035",
+      "title": "Traffic animation: 10 s clip, lane car-following with queues at reds, highway lane speeds, ramp paths (critique: traffic is one frozen instant)",
+      "detail": "Keep frame 1 identical to the current static layout. Group cars into corridor lanes across junctions; red stop lines + queued cars are obstacles; moving cars use an IDM car-following step; highway cars hold lane speeds; ramp cars follow their station paths. Keyframe linear; set the scene frame range + fps.",
+      "area": [
+        "traffic.py"
+      ],
+      "size": "L",
+      "priority": 1,
+      "status": "todo",
+      "owner": null,
+      "lease_until": null,
+      "branch": "main",
+      "notes": []
     }
   ],
   "done": [
