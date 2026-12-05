@@ -96,10 +96,12 @@ class Figure:
         self.bm.faces.new(rows[-1])
         self._tag(before, mat, smooth=True)
 
-    def limb(self, a, b, r0, r1=None, seg=6, mat=None):
-        """Tapered capsule between two points - arms, legs, neck."""
+    def limb(self, a, b, r0, r1=None, seg=6, mat=None, bulge=0.0, rings=5):
+        """Tapered capsule between two points - arms, legs, neck. `bulge` swells the middle
+        (calf / bicep / forearm) by that fraction so limbs stop reading as straight tubes."""
         before = len(self.bm.faces)
         seg = max(seg, 10)
+        rings = max(2, rings if bulge else 2)
         r1 = r0 if r1 is None else r1
         va, vb = Vector(a), Vector(b)
         axis = vb - va
@@ -108,16 +110,22 @@ class Figure:
             return
         quat = axis.to_track_quat('Z', 'Y')
         mat_rot = quat.to_matrix().to_4x4()
-        bot, top = [], []
-        for i in range(seg):
-            ang = 2.0 * math.pi * i / seg
-            bot.append(self.bm.verts.new(va + (mat_rot @ Vector((r0 * math.cos(ang), r0 * math.sin(ang), 0.0)))))
-            top.append(self.bm.verts.new(va + (mat_rot @ Vector((r1 * math.cos(ang), r1 * math.sin(ang), length)))))
-        for i in range(seg):
-            j = (i + 1) % seg
-            self.bm.faces.new((bot[i], bot[j], top[j], top[i]))
-        self.bm.faces.new(list(reversed(bot)))
-        self.bm.faces.new(top)
+        rows = []
+        for k in range(rings):
+            t = k / (rings - 1)
+            rad = (r0 + (r1 - r0) * t) * (1.0 + bulge * math.sin(math.pi * t))
+            row = []
+            for i in range(seg):
+                ang = 2.0 * math.pi * i / seg
+                row.append(self.bm.verts.new(
+                    va + (mat_rot @ Vector((rad * math.cos(ang), rad * math.sin(ang), length * t)))))
+            rows.append(row)
+        for k in range(rings - 1):
+            for i in range(seg):
+                j = (i + 1) % seg
+                self.bm.faces.new((rows[k][i], rows[k][j], rows[k + 1][j], rows[k + 1][i]))
+        self.bm.faces.new(list(reversed(rows[0])))
+        self.bm.faces.new(rows[-1])
         self._tag(before, mat, smooth=True)
 
     def sphere(self, c, r, seg=8, rings=5, squash=1.0, mat=None):
@@ -187,7 +195,10 @@ def _materials(R):
     top = R.choice(TOPS)
     bottom = R.choice(BOTTOMS)
     names = {}
-    for label, hexv, rough in (("skin", skin, 0.55), ("hair", hair, 0.80),
+    sk = skin.lstrip("#")
+    lip = "#{:02x}{:02x}{:02x}".format(*[int(int(sk[i:i + 2], 16) * 0.62 + c * 0.38)
+                                         for i, c in ((0, 0x9a), (2, 0x4a), (4, 0x4c))])
+    for label, hexv, rough in (("skin", skin, 0.55), ("lip", lip, 0.50), ("hair", hair, 0.80),
                                ("top", top, 0.78), ("bottom", bottom, 0.72),
                                ("shoe", "#1a1a1a", 0.55)):
         nm = "person_{}_{}".format(label, hexv.lstrip("#"))
@@ -210,6 +221,7 @@ def build_figure(name, R, collection, pose="stand", age="adult", prop=None,
     """
     (lo, hi), heads, hip_ratio = AGES.get(age, AGES["adult"])
     h = R.uniform(lo, hi)
+    _prop_materials()
     M = _materials(R)
     f = Figure()
 
@@ -255,6 +267,8 @@ def build_figure(name, R, collection, pose="stand", age="adult", prop=None,
     span = shoulder_z - hip_z
     f.loft([(hip_z - h * 0.075, hip_w * 1.00, depth * 0.78, 0.0),
             (hip_z + h * 0.020, hip_w * 1.06, depth * 0.80, 0.0)], seg=12, mat=M["bottom"])
+    f.loft([(hip_z + h * 0.012, hip_w * 1.075, depth * 0.815, 0.0),
+            (hip_z + h * 0.030, hip_w * 1.075, depth * 0.815, 0.0)], seg=12, mat=M["shoe"])   # belt
     f.loft([(hip_z + h * 0.010, hip_w * 1.06, depth * 0.80, 0.0),
             (hip_z + span * 0.34, shoulder_w * 0.80, depth * 0.72, 0.0),
             (hip_z + span * 0.72, shoulder_w * 0.99, depth * 0.84, depth * 0.04),
@@ -262,18 +276,29 @@ def build_figure(name, R, collection, pose="stand", age="adult", prop=None,
             (shoulder_z + h * 0.008, head_r * 0.75, head_r * 0.62, 0.0)], seg=12, mat=M["top"])
 
     # neck + head (nose, ears, eyes, hair)
-    f.limb((0, 0, shoulder_z - h * 0.005), (0, 0, shoulder_z + head_h * 0.34),
-           head_r * 0.40, head_r * 0.37, seg=10, mat=M["skin"])
+    # the neck must run up INTO the skull: it used to stop ~0.17 head-heights short, leaving a
+    # visible gap so the head floated above the shoulders at close range
+    f.limb((0, -head_r * 0.04, shoulder_z - h * 0.005), (0, -head_r * 0.02, eye_z - head_r * 0.85),
+           head_r * 0.46, head_r * 0.40, seg=12, mat=M["skin"], bulge=-0.06, rings=4)
     f.sphere((0, head_r * 0.04, eye_z), head_r, seg=16, rings=10, squash=1.16, mat=M["skin"])
     f.sphere((0, head_r * 0.92, eye_z - head_r * 0.14), head_r * 0.17, seg=8, rings=5,
              squash=1.1, mat=M["skin"])                                   # nose
     for sx_e in (-1, 1):
         f.sphere((sx_e * head_r * 0.97, head_r * 0.05, eye_z - head_r * 0.05), head_r * 0.17,
                  seg=8, rings=5, squash=1.3, mat=M["skin"])               # ears
-        f.sphere((sx_e * head_r * 0.36, head_r * 0.86, eye_z + head_r * 0.12), head_r * 0.075,
-                 seg=6, rings=4, mat="rubber")                            # eyes
+        f.sphere((sx_e * head_r * 0.36, head_r * 0.84, eye_z + head_r * 0.12), head_r * 0.105,
+                 seg=8, rings=5, squash=0.8, mat="plastic_white")         # eye whites
+        f.sphere((sx_e * head_r * 0.36, head_r * 0.93, eye_z + head_r * 0.12), head_r * 0.058,
+                 seg=6, rings=4, mat="rubber")                            # iris / pupil
+        f.limb((sx_e * head_r * 0.16, head_r * 0.90, eye_z + head_r * 0.36),
+               (sx_e * head_r * 0.58, head_r * 0.82, eye_z + head_r * 0.34),
+               head_r * 0.036, head_r * 0.030, seg=6, mat=M["hair"])      # brow
+    f.sphere((0, head_r * 0.90, eye_z - head_r * 0.50), head_r * 0.15, seg=10, rings=5,
+             squash=0.42, mat=M["lip"])                                   # mouth
     f.sphere((0, -head_r * 0.05, eye_z + head_r * 0.62), head_r * 1.06,
              seg=16, rings=8, squash=0.60, mat=M["hair"])                 # hair cap (crown + hairline)
+    f.sphere((0, -head_r * 0.18, eye_z + head_r * 0.42), head_r * 1.03,
+             seg=16, rings=9, squash=0.82, mat=M["hair"])                 # back-of-head volume
     if age in ("adult", "teen") and R.random() < 0.40:                    # long hair
         f.limb((0, -head_r * 0.62, eye_z + head_r * 0.15),
                (0, -head_r * 0.78, shoulder_z - h * 0.07), head_r * 0.80, head_r * 0.62,
@@ -296,8 +321,8 @@ def build_figure(name, R, collection, pose="stand", age="adult", prop=None,
         else:
             knee = (hx, fwd * 0.55, knee_z)
             ankle = (hx, fwd, ankle_z)
-        f.limb((hx, 0, hip_z), knee, h * 0.056, h * 0.041, seg=10, mat=M["bottom"])
-        f.limb(knee, ankle, h * 0.041, h * 0.030, seg=10, mat=M["bottom"])
+        f.limb((hx, 0, hip_z), knee, h * 0.056, h * 0.041, seg=10, mat=M["bottom"], bulge=0.07)
+        f.limb(knee, ankle, h * 0.041, h * 0.030, seg=10, mat=M["bottom"], bulge=0.11)
         f.sphere(knee, h * 0.041, seg=10, rings=6, mat=M["bottom"])
         # shoe: rounded capsule heel-to-toe with a toe cap
         heel = (ankle[0], ankle[1] - h * 0.018, ankle_z * 0.85)
@@ -329,14 +354,14 @@ def build_figure(name, R, collection, pose="stand", age="adult", prop=None,
         else:
             hand = (sx * 1.02, fwd, shoulder_z - h * 0.30)
         f.sphere((sx * 0.97, 0, shoulder_z - h * 0.014), h * 0.039, seg=10, rings=6, mat=M["top"])
-        f.limb((sx, 0, shoulder_z), elbow, h * 0.043, h * 0.035, seg=10, mat=M["top"])
+        f.limb((sx, 0, shoulder_z), elbow, h * 0.043, h * 0.035, seg=10, mat=M["top"], bulge=0.08)
         f.sphere(elbow, h * 0.035, seg=8, rings=5, mat=M["top"])
-        f.limb(elbow, hand, h * 0.034, h * 0.025, seg=10, mat=M["skin"])
+        f.limb(elbow, hand, h * 0.034, h * 0.025, seg=10, mat=M["skin"], bulge=0.10)
         f.sphere(hand, h * 0.031, seg=8, rings=5, squash=1.2, mat=M["skin"])
 
     _add_prop(f, R, M, h, hip_z, shoulder_z, shoulder_w, depth, prop, pose, head_r)
 
-    mats = list(set(M.values())) + ["fabric_dark", "metal_dark", "rubber"]
+    mats = list(set(M.values())) + ["fabric_dark", "metal_dark", "rubber", "plastic_white"]
     return f.finish(name, collection, mats)
 
 

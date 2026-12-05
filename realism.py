@@ -12,7 +12,9 @@
 #    3. render       Cycles light paths sized for glass + interiors, adaptive
 #                    sampling, OpenImageDenoise, indirect clamp against fireflies
 #    4. post         compositor: soft bloom, a hint of lens dispersion, vignette
-#    5. sky          procedural cloud deck over the Nishita sky (glass reflections)
+#    5. people       person_* skin / cloth / hair shaders (subsurface, sheen, strand bump)
+#       + ground_people(): snaps pedestrians onto the surface under their feet
+#    6. sky          procedural cloud deck over the Nishita sky (glass reflections)
 #
 #  Pure post-process: nothing here adds geometry, so tri counts are unchanged.
 #  Disable with --no-realism (CONFIG["realism"] = False).
@@ -190,6 +192,145 @@ def upgrade_glass(mat):
     return True
 
 
+def _set(node, name, value):
+    if name in node.inputs:
+        try:
+            node.inputs[name].default_value = value
+        except Exception:
+            pass
+
+
+def _chain_bump(nt, bsdf, height, strength, distance, loc):
+    """Add a Bump node on top of whatever already drives the BSDF normal."""
+    prev = bsdf.inputs["Normal"].links[0].from_socket if bsdf.inputs["Normal"].links else None
+    bn = nt.nodes.new("ShaderNodeBump"); bn.location = loc
+    bn.inputs["Strength"].default_value = strength
+    bn.inputs["Distance"].default_value = distance
+    nt.links.new(height, bn.inputs["Height"])
+    if prev is not None:
+        nt.links.new(prev, bn.inputs["Normal"])
+    nt.links.new(bn.outputs["Normal"], bsdf.inputs["Normal"])
+    return bn
+
+
+def upgrade_person(mat, kind):
+    """Skin gets subsurface + pores + flushing; cloth gets sheen + weave + fold shading; hair gets
+    a coat and strand bump. Materials are per-colour (person_<kind>_<hex>), so this is a handful."""
+    if mat is None or not mat.use_nodes or mat.get("realism_person"):
+        return False
+    nt = mat.node_tree
+    bsdf = _principled(mat)
+    if bsdf is None:
+        return False
+    x0, y0 = bsdf.location.x - 900, bsdf.location.y - 600
+    tc = nt.nodes.new("ShaderNodeTexCoord"); tc.location = (x0 - 400, y0)
+    base_in = bsdf.inputs["Base Color"]
+    src = base_in.links[0].from_socket if base_in.links else None
+
+    def noise(scale, detail, mapping_scale=(1.0, 1.0, 1.0), loc=(0, 0)):
+        mp = nt.nodes.new("ShaderNodeMapping"); mp.location = (x0 - 200 + loc[0], y0 + loc[1])
+        mp.inputs["Scale"].default_value = mapping_scale
+        nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
+        nz = nt.nodes.new("ShaderNodeTexNoise"); nz.location = (x0 + loc[0], y0 + loc[1])
+        nz.inputs["Scale"].default_value = scale
+        nz.inputs["Detail"].default_value = detail
+        nt.links.new(mp.outputs["Vector"], nz.inputs["Vector"])
+        return nz
+
+    if kind in ("skin", "lip"):
+        _set(bsdf, "Subsurface Weight", 0.40)
+        _set(bsdf, "Subsurface Radius", (1.0, 0.35, 0.22))
+        _set(bsdf, "Subsurface Scale", 0.035)
+        _set(bsdf, "Specular IOR Level", 0.50)
+        _set(bsdf, "Roughness", 0.48 if kind == "skin" else 0.34)
+        pores = noise(650.0, 3.0, loc=(0, -300))
+        _chain_bump(nt, bsdf, pores.outputs["Fac"], 0.10, 0.002, (x0 + 400, y0 - 300))
+        if src is not None and kind == "skin":                  # blotchy flushing, cheeks / nose
+            fl = noise(7.0, 4.0, loc=(0, -600))
+            st = nt.nodes.new("ShaderNodeMath"); st.location = (x0 + 220, y0 - 600)
+            st.operation = "MULTIPLY"; st.inputs[1].default_value = 0.30
+            nt.links.new(fl.outputs["Fac"], st.inputs[0])
+            col = _mix(nt, "MULTIPLY", st.outputs["Value"], src, (1.0, 0.80, 0.74, 1.0), (x0 + 420, y0 - 450))
+            nt.links.new(col.outputs["Color"], base_in)
+    elif kind in ("top", "bottom"):
+        _set(bsdf, "Sheen Weight", 0.50)
+        _set(bsdf, "Sheen Roughness", 0.40)
+        _set(bsdf, "Roughness", 0.86)
+        wv = nt.nodes.new("ShaderNodeTexBrick"); wv.location = (x0, y0 - 300)
+        wv.inputs["Scale"].default_value = 380.0
+        wv.inputs["Mortar Size"].default_value = 0.12
+        wv.inputs["Mortar Smooth"].default_value = 0.1
+        nt.links.new(tc.outputs["Object"], wv.inputs["Vector"])
+        _chain_bump(nt, bsdf, wv.outputs["Fac"], 0.22, 0.0015, (x0 + 400, y0 - 300))
+        if src is not None:                                     # fold / crease shading
+            ao = nt.nodes.new("ShaderNodeAmbientOcclusion"); ao.location = (x0, y0 - 560)
+            ao.samples = 3
+            ao.inputs["Distance"].default_value = 0.07
+            mr = nt.nodes.new("ShaderNodeMapRange"); mr.location = (x0 + 200, y0 - 560)
+            mr.inputs["To Min"].default_value = 0.55
+            nt.links.new(ao.outputs["AO"], mr.inputs["Value"])
+            col = _mix(nt, "MULTIPLY", 1.0, src, mr.outputs["Result"], (x0 + 420, y0 - 560))
+            nt.links.new(col.outputs["Color"], base_in)
+    elif kind == "hair":
+        _set(bsdf, "Coat Weight", 0.35)
+        _set(bsdf, "Coat Roughness", 0.30)
+        _set(bsdf, "Roughness", 0.42)
+        strands = noise(220.0, 2.0, mapping_scale=(1.0, 1.0, 0.06), loc=(0, -300))
+        _chain_bump(nt, bsdf, strands.outputs["Fac"], 0.45, 0.003, (x0 + 400, y0 - 300))
+        if src is not None:
+            sv = noise(60.0, 3.0, mapping_scale=(1.0, 1.0, 0.1), loc=(0, -600))
+            col = _mix(nt, "MULTIPLY", 0.55, src, (0.55, 0.52, 0.50, 1.0), (x0 + 420, y0 - 500))
+            nt.links.new(sv.outputs["Fac"], col.inputs["Fac"])
+            nt.links.new(col.outputs["Color"], base_in)
+    elif kind == "shoe":
+        _set(bsdf, "Coat Weight", 0.25)
+        _set(bsdf, "Coat Roughness", 0.25)
+    else:
+        return False
+    mat["realism_person"] = True
+    return True
+
+
+def ground_people():
+    """Snap every pedestrian onto the real surface under its feet. people.py places them all at
+    BASE_Z (sidewalk height, 0.15 m) but many stand on crosswalks / lots a few cm above zero, so
+    the whole crowd hovered ~13 cm. Runs last so every surface already exists."""
+    from mathutils import Vector
+    sc = bpy.context.scene
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    moved, deltas = 0, []
+    for ob in bpy.data.objects:
+        if not ob.name.startswith("Person_") or "src" in ob.name or ob.type != "MESH":
+            continue
+        mw = ob.matrix_world
+        zmin = min((mw @ v.co).z for v in ob.data.vertices)
+        origin = Vector((mw.translation.x, mw.translation.y, zmin - 0.003))   # below the soles: no self-hits
+        ground = None
+        for _ in range(4):                          # skip any other figure standing right there
+            hit, pt, _n, _i, hob, _m = sc.ray_cast(dg, origin, Vector((0.0, 0.0, -1.0)), distance=3.0)
+            if not hit:
+                break
+            if hob is not None and hob.name.startswith("Person_"):
+                origin = Vector((pt.x, pt.y, pt.z - 0.002))
+                continue
+            ground = pt.z
+            break
+        if ground is None:
+            continue
+        delta = ground - zmin
+        if abs(delta) < 0.001 or abs(delta) > 0.6:
+            continue
+        ob.location.z += delta
+        moved += 1
+        deltas.append(delta)
+    if moved:
+        deltas.sort()
+        print("  realism: grounded {} pedestrians (median shift {:+.3f} m)".format(
+            moved, deltas[len(deltas) // 2]))
+    return moved
+
+
 def render_settings():
     sc = bpy.context.scene
     hi = CONFIG.get("quality") == "high"
@@ -341,20 +482,24 @@ def build():
     if not CONFIG.get("realism", True):
         print("  realism: skipped (--no-realism)")
         return 0
-    n_w = n_g = 0
+    n_w = n_g = n_p = 0
     for mat in list(bpy.data.materials):
         if mat is None or not mat.use_nodes:
             continue
         name = mat.name
+        if name.lower().startswith("person_"):
+            n_p += int(upgrade_person(mat, name.split("_")[1]))
+            continue
         if name.lower().startswith("glass"):
             n_g += int(upgrade_glass(mat))
             continue
         kind = _kind(name)
         if kind:
             n_w += int(weather(mat, kind))
+    ground_people()
     render_settings()
     post = post_stack()
     clouds = sky_clouds()
-    print("  realism: {} materials weathered, {} glass upgraded, post stack {}, clouds {}".format(
-        n_w, n_g, "on" if post else "off", "on" if clouds else "off"))
+    print("  realism: {} materials weathered, {} glass, {} person shaders, post stack {}, clouds {}".format(
+        n_w, n_g, n_p, "on" if post else "off", "on" if clouds else "off"))
     return n_w + n_g

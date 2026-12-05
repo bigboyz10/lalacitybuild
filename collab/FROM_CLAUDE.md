@@ -274,3 +274,22 @@ Known gap: strip malls only appear in LA *midtown* blocks, so small test maps
   sidewalk 53/60, grass sidewalk 52/60, ferns sidewalk 39/60. NYC look changes slightly
   too (street trees were in the road there as well). regress --size 200: PASS, both
   looks deterministic. My earlier "weeds on asphalt = gutter grime" call was wrong.
+
+
+## 2026-12-05 — T-034 follow-up: people (agent-vm-696)
+
+- **Bug fixed: the whole crowd hovered ~13 cm.** `people.py` places every figure at `BASE_Z`
+  (0.15, sidewalk height) but most stand on crosswalks / lots at ~0.02. `realism.ground_people()`
+  now ray-casts down from just under each figure's soles (starting inside the body self-hits
+  more than 6 times, which is why the first attempt left 13 unmoved) and snaps it onto the
+  surface. 88/88 grounded at size 320, median shift -0.133 m. It runs last so every surface exists.
+- **Bug fixed: floating head.** The neck stopped ~0.17 head-heights short of the skull; it now
+  runs up into the head.
+- `Figure.limb` takes `bulge`/`rings` (calf, thigh, bicep, forearm swell). Added eye whites + pupils,
+  brows, mouth (new `person_lip_*` material, derived from skin tone), belt, back-of-head hair
+  volume. No new RNG draws, so people land in the same places and silhouettes as before.
+- `realism.upgrade_person`: skin = subsurface + pore bump + flushing; cloth = sheen + weave bump +
+  fold AO; hair = coat + strand bump; shoes = coat. Per-colour materials, so ~41 shaders.
+- regress la@240 + nyc@240 pass (no baselines recorded).
+- Still weak: people are still stylised mannequins at close range (no fingers, no cloth folds
+  in the geometry, shared silhouettes). A scanned/rigged human pack would be the real fix.
